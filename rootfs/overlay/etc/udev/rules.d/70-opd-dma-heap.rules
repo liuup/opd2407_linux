@@ -1,0 +1,4 @@
+# PanVK-kbase allocates shareable (DRI3 / KMS scanout) buffers from the dma-heaps: "system" for CPU-cached BOs,
+# "system-uncached" (write-combined, no GPU snooping needed) for the rest. Let video group users do so
+# (Android makes them world-readable).
+SUBSYSTEM=="dma_heap", KERNEL=="system|system-uncached", GROUP="video", MODE="0660"

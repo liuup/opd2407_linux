@@ -69,3 +69,10 @@ scratch/*.new
 # local switches
 scratch/auto_recover.pause
 scratch/gpu/panvk_*/
+scratch/gpu/zerocopy/kms_vk_zc
+scratch/gpu/panvk-g615-src/
+scratch/gpu/zerocopy/gbm_probe
+scratch/gpu/mesa-ref/
+scratch/gpu/mesa-opd/
+scratch/gpu/zerocopy/vblank_test
+rootfs/mesa-opd.tgz

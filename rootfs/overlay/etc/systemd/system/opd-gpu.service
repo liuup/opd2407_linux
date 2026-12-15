@@ -1,6 +1,7 @@
 [Unit]
 Description=OPD2407 GPU: load SSPM/GPUEB/gpufreq/GED and Mali kbase (/dev/mali0)
 After=opd-display.service
+Before=display-manager.service lightdm.service
 Requires=opd-display.service
 
 [Service]

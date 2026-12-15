@@ -1,0 +1,21 @@
+--- mtk_drm_lowpower.c.orig	2026-12-15 22:03:30.743257538 +0000
++++ mtk_drm_lowpower.c	2026-12-15 22:03:30.816257012 +0000
+@@ -1550,8 +1550,16 @@
+ 			crtc_id = drm_crtc_index(crtc);
+ 			vblank = &crtc->dev->vblank[crtc_id];
+ 
+-			/* enter idle state */
+-			if (!vblank || atomic_read(&vblank->refcount) == 0) {
++			/* enter idle state
++			 * OPD2407: also wait until DRM has really disabled vblank. Between
++			 * delivering one vblank event and queueing the next the refcount is
++			 * briefly 0 while vblank stays enabled (vblankoffdelay); entering
++			 * idle there stops the vblank irq, and since vblank never gets
++			 * re-enabled, enable_vblank() never kicks the pipe out of idle:
++			 * all further vblank waits/events (Xorg Present) hang.
++			 */
++			if (!vblank || (atomic_read(&vblank->refcount) == 0 &&
++					!READ_ONCE(vblank->enabled))) {
+ 				DDPINFO("[LP] enter idle\n");
+ 				mtk_vidle_user_power_keep(DISP_VIDLE_USER_HSIDLE);
+ 				mtk_drm_idlemgr_enter_idle_nolock(crtc);

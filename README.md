@@ -38,7 +38,7 @@ small drivers of our own); the root filesystem is served from a Mac over USB (NB
 | | Refresh rate | ❓ | 120/144 Hz modes exist, but the panel idles at 60 Hz (Xorg never page-flips) |
 | | Hardware cursor | ❓ | cursor commits corrupt the other half of the dual pipe -> software cursor |
 | | Auto-rotation | ❓ | `opd-autorotate` installed, disabled until the orientation mapping is verified |
-| | GPU acceleration | ❓ | Mali-G615 via vendor `mali_kbase` r44p1 + PanVK-kbase: Vulkan 1.4 (vkcube, vkmark ~1200 @1080p), DVFS 265-1400 MHz, loaded at boot by `opd-gpu.service`; OpenGL 4.6 / GLES 3.2 through Zink for all session apps (glmark2 563, Firefox WebRender); presentation is still a CPU copy (no DRI3) |
+| | GPU acceleration | ❓ | Mali-G615 via vendor `mali_kbase` r44p1 + PanVK-kbase (own Mesa build, `tools/build_mesa.sh`): Vulkan 1.4 (vkmark ~1200 @1080p), OpenGL 4.6 / GLES 3.2 through Zink (glmark2 655), Xorg glamor on the GPU, zero-copy DRI3 presentation (dma-buf, page flips for vsynced fullscreen windows), DVFS 265-1400 MHz, loaded at boot by `opd-gpu.service` |
 | Backlight | Brightness control | ✅ | dual KTZ8866 over I2C (`opd_ktz8866_bl`), panel slider + volume keys |
 | | Auto-brightness | ✅ | from the ambient light sensor (`opd-autobrightness`) |
 | Input | Touchscreen | ✅ | OPLUS NT36532 driver chain + libinput, multi-touch scrolling / zoom in Firefox |

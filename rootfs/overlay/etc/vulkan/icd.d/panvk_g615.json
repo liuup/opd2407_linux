@@ -1,7 +1,7 @@
 {
     "file_format_version": "1.0.1",
     "ICD": {
-        "library_path": "/usr/local/lib/panvk/libvulkan_panfrost.so",
-        "api_version": "1.4.335"
+        "library_path": "/opt/mesa-opd/lib/libvulkan_panfrost.so",
+        "api_version": "1.4.368"
     }
 }

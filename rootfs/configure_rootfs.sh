@@ -70,7 +70,7 @@ autologin-user=$USER_NAME
 autologin-user-timeout=0
 autologin-session=xfce
 user-session=xfce
-xserver-command=X -nolisten tcp -dpi 192
+xserver-command=/usr/local/bin/opd-Xorg -nolisten tcp -dpi 192
 EOF
 
 # VNC (password $PASS) so the desktop can be driven from the Mac until touch works
@@ -126,6 +126,13 @@ if [ -d /out/overlay ]; then
     depmod -a 6.1.128 || true
     systemctl enable opd-nbd-watch opd-display opd-gpu opd-sensors opd-autobrightness opd-standby opd-powerd opd-tp-fw opd-wifi opd-bt-bridge opd-audio NetworkManager bluetooth
   '
+fi
+
+# own Mesa (PanVK-kbase + Zink + llvmpipe, tools/build_mesa.sh -> rootfs/mesa-opd.tgz) in /opt/mesa-opd; picked up
+# through overlay/etc/ld.so.conf.d/00-opd-mesa.conf and the PanVK ICD. Without it Debian's Mesa (llvmpipe) is used.
+if [ -f /out/mesa-opd.tgz ]; then
+  tar -C $R -xzf /out/mesa-opd.tgz
+  chroot $R ldconfig
 fi
 
 # per-user XFCE defaults: 2x HiDPI, hdpi window decorations, skip the panel first-run dialog

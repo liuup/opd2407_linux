@@ -1,0 +1,132 @@
+diff --git a/src/panfrost/lib/kmod/kbase_kmod.c b/src/panfrost/lib/kmod/kbase_kmod.c
+index 388da70..4e7e640 100644
+--- a/src/panfrost/lib/kmod/kbase_kmod.c
++++ b/src/panfrost/lib/kmod/kbase_kmod.c
+@@ -119,6 +119,11 @@ struct kbase_kmod_dev {
+    /* Android dma-heap used for BOs which need to be shared with WSI. */
+    int dma_heap_fd;
+ 
++   /* Optional write-combined heap (/dev/dma_heap/system-uncached) for BOs
++    * without PAN_KMOD_BO_FLAG_WB_MMAP: their CPU mappings are uncached, so the
++    * import does not need BASE_MEM_COHERENT_SYSTEM (GPU snooping). */
++   int dma_heap_wc_fd;
++
+    /* Kernels without dma-heap (4.14/5.4 ION) use /dev/ion through the same
+     * fd field; ion_heap_mask is the system heap id mask. */
+    bool heap_is_ion;
+@@ -1472,6 +1477,7 @@ kbase_kmod_dev_create(int fd, uint32_t flags,
+    kbase_dev->tracking_page = tracking_page;
+    kbase_dev->next_handle = 1;
+    kbase_dev->dma_heap_fd = -1;
++   kbase_dev->dma_heap_wc_fd = -1;
+    kbase_dev->kcpu.fence_fd = -1;
+    simple_mtx_init(&kbase_dev->kcpu.lock, mtx_plain);
+    simple_mtx_init(&kbase_dev->kcpu_export.lock, mtx_plain);
+@@ -1513,6 +1519,17 @@ kbase_kmod_dev_create(int fd, uint32_t flags,
+       mesa_logd("kbase: dma-heap unavailable at %s: %s", dma_heap,
+                 strerror(errno));
+ 
++   /* PANVK_KBASE_DMA_HEAP_WC="" disables the write-combined heap. */
++   const char *wc_heap = getenv("PANVK_KBASE_DMA_HEAP_WC");
++   if (!wc_heap)
++      wc_heap = "/dev/dma_heap/system-uncached";
++   if (kbase_dev->dma_heap_fd >= 0 && wc_heap[0]) {
++      kbase_dev->dma_heap_wc_fd = open(wc_heap, O_RDONLY | O_CLOEXEC);
++      if (kbase_dev->dma_heap_wc_fd < 0)
++         mesa_logd("kbase: write-combined dma-heap unavailable at %s: %s",
++                   wc_heap, strerror(errno));
++   }
++
+    /* ION fallback (new ABI, kernels 4.14-5.4): placed maps need a dma-buf. */
+    if (kbase_dev->dma_heap_fd < 0) {
+       int ion = open("/dev/ion", O_RDONLY | O_CLOEXEC);
+@@ -1548,6 +1565,8 @@ kbase_kmod_dev_create(int fd, uint32_t flags,
+       mesa_loge("kbase: failed to determine GPU ID from properties");
+       if (kbase_dev->dma_heap_fd >= 0)
+          close(kbase_dev->dma_heap_fd);
++      if (kbase_dev->dma_heap_wc_fd >= 0)
++         close(kbase_dev->dma_heap_wc_fd);
+       munmap(tracking_page, 4096);
+       /* On failure the caller keeps ownership of the fd (it closes it on
+        * NULL return), so don't let pan_kmod_dev_cleanup() close it too. */
+@@ -1625,6 +1644,8 @@ kbase_kmod_dev_destroy(struct pan_kmod_dev *dev)
+ 
+    if (kbase_dev->dma_heap_fd >= 0)
+       close(kbase_dev->dma_heap_fd);
++   if (kbase_dev->dma_heap_wc_fd >= 0)
++      close(kbase_dev->dma_heap_wc_fd);
+ 
+    pan_kmod_dev_cleanup(dev);
+    pan_kmod_free(dev->allocator, kbase_dev);
+@@ -1704,7 +1725,7 @@ static struct pan_kmod_bo *
+ kbase_kmod_import_dmabuf(struct pan_kmod_dev *dev,
+                          struct pan_kmod_vm *exclusive_vm, int fd,
+                          uint64_t size, uint32_t kmod_flags,
+-                         bool external_import)
++                         bool external_import, bool cpu_uncached)
+ {
+    struct kbase_kmod_dev *kbase_dev =
+       container_of(dev, struct kbase_kmod_dev, base);
+@@ -1723,13 +1744,25 @@ kbase_kmod_import_dmabuf(struct pan_kmod_dev *dev,
+    uint64_t import_flags =
+       BASE_MEM_PROT_CPU_RD | BASE_MEM_PROT_CPU_WR |
+       BASE_MEM_PROT_GPU_RD | BASE_MEM_PROT_GPU_WR |
+-      BASE_MEM_IMPORT_SHARED | BASE_MEM_COHERENT_SYSTEM;
++      BASE_MEM_IMPORT_SHARED;
+ 
+    if (kmod_flags & PAN_KMOD_BO_FLAG_GPU_UNCACHED)
+       import_flags |= BASE_MEM_UNCACHED_GPU;
+    if (kmod_flags & PAN_KMOD_BO_FLAG_WB_MMAP)
+       import_flags |= BASE_MEM_CACHED_CPU;
+ 
++   /* KBASE_IOCTL_MEM_SYNC is rejected for imports, so memory the CPU writes
++    * through a cached mapping must be imported system-coherent (the GPU
++    * snoops the CPU caches).  With ACE-lite coherency that makes every GPU
++    * access ~10x slower, so skip it where no cached CPU writes can happen:
++    *  - BOs from the write-combined dma-heap (cpu_uncached), and
++    *  - external imports (scanout / DRI3 buffers, written by the GPU; the
++    *    exporter's attach/map already cleaned the CPU caches),
++    * unless the BO is explicitly CPU-cached (WB_MMAP). */
++   if ((kmod_flags & PAN_KMOD_BO_FLAG_WB_MMAP) ||
++       (!cpu_uncached && !external_import))
++      import_flags |= BASE_MEM_COHERENT_SYSTEM;
++
+    /* Bring-up escape hatch: PANVK_KBASE_IMPORT_CLEAR/SET adjust the
+     * MEM_IMPORT flag word (hex masks) to probe DDK-specific import
+     * behavior without rebuilding. */
+@@ -1888,7 +1921,16 @@ kbase_kmod_bo_alloc_dmabuf(struct pan_kmod_dev *dev, uint64_t size,
+       .fd_flags = O_RDWR | O_CLOEXEC,
+    };
+ 
+-   if (kbase_dev->heap_is_ion) {
++   const bool wc = !(kmod_flags & PAN_KMOD_BO_FLAG_WB_MMAP) &&
++                   kbase_dev->dma_heap_wc_fd >= 0;
++
++   if (wc) {
++      if (ioctl(kbase_dev->dma_heap_wc_fd, DMA_HEAP_IOCTL_ALLOC, &alloc)) {
++         mesa_loge("kbase: DMA_HEAP_IOCTL_ALLOC (uncached) failed: %s",
++                   strerror(errno));
++         return NULL;
++      }
++   } else if (kbase_dev->heap_is_ion) {
+       struct kbase_ion_alloc ia = {
+          .len = alloc.len,
+          .heap_id_mask = kbase_dev->ion_heap_mask,
+@@ -1905,7 +1947,7 @@ kbase_kmod_bo_alloc_dmabuf(struct pan_kmod_dev *dev, uint64_t size,
+    }
+ 
+    struct pan_kmod_bo *bo = kbase_kmod_import_dmabuf(
+-      dev, NULL, alloc.fd, alloc.len, kmod_flags, false);
++      dev, NULL, alloc.fd, alloc.len, kmod_flags, false, wc);
+    close(alloc.fd);
+    return bo;
+ }
+@@ -2114,7 +2156,7 @@ kbase_kmod_bo_import(struct pan_kmod_dev *dev, int fd)
+       mesa_loge("kbase: invalid dma-buf size");
+       return NULL;
+    }
+-   return kbase_kmod_import_dmabuf(dev, NULL, fd, size, 0, true);
++   return kbase_kmod_import_dmabuf(dev, NULL, fd, size, 0, true, false);
+ }
+ 
+ static int

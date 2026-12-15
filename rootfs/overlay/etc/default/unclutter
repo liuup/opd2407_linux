@@ -1,0 +1,6 @@
+# /etc/default/unclutter (unclutter-startup, runs unclutter-xfixes from Xsession.d/90unclutter)
+# OPD2407: Xorg uses a software cursor (hardware cursor commits garble the dual-pipe panel); while it is visible
+# Xorg's modesetting driver never page-flips, so fullscreen GL/Vulkan windows are copied instead of scanned out.
+# Hide it on touch input and after 3 s without mouse motion.
+START_UNCLUTTER="true"
+EXTRA_OPTS="--timeout 3 --hide-on-touch --jitter 2"

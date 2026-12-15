@@ -311,5 +311,62 @@ Tablet: OPD2407 (MT6897), Android 15 on slot A (untouched). Linux boots from slo
   `/etc/opd-gpu.conf` turns it off). glmark2 800x600 subset: llvmpipe 147 -> Zink 689 (terrain 7 -> 223 fps);
   full glmark2 1280x800: 563, all scenes pass, no kbase errors; most scenes cap at ~630 fps (presentation copy).
   Firefox ESR runs with PanVK loaded in the parent process (WebRender on the GPU). xfwm4 compositing is off (no GL).
-- Open: zero-copy presentation (DRI3 / dma-buf between kbase and mediatek-drm), self-built Mesa instead of the
-  prebuilt PanVK; FW idle policy (Android: enabled via KPI) left off.
+- Zero-copy presentation and the self-built Mesa: see "Own Mesa + Xorg glamor" below (12-16).
+- Open: FW idle policy (Android: enabled via KPI) left off.
+
+## GPU zero-copy (12-15) -- proven at the KMS level
+- `scratch/gpu/zerocopy/kms_vk_zc.c` (build in the arm64 `rootfsbuild` container: gcc + libdrm-dev + libvulkan-dev):
+  mediatek-drm dumb BO (or dma-heap buffer -> PRIME import) -> dma-buf -> Vulkan import
+  (`VK_EXT_external_memory_dma_buf` + DRM modifier LINEAR, explicit pitch) -> PanVK renders -> `drmModePageFlip`.
+  2800x2000@120: 1200 flips, 110 fps (render-then-flip, serial), pixel readback from the scanout memory correct,
+  no kernel errors. `ZC_NOFLIP=1` runs next to X, `ZC_SRC=linear|optimal` uses Vulkan-owned images, `ZC_HEAP=system|
+  mtk_mm` allocates from `/dev/dma_heap`.
+- Speed: every imported dma-buf (dumb, system, system-uncached, mtk_mm) rendered at ~9.5 ms per 2800x2000 frame vs
+  0.7 ms for a Vulkan-owned linear image. Cause: PanVK-kbase imports with `BASE_MEM_COHERENT_SYSTEM` (0x400) and the
+  GPU runs in ACE-lite coherency (mode 0), so every GPU access to the import snoops the CPU caches.
+  `PANVK_KBASE_IMPORT_CLEAR=0x400` -> 0.91 ms, readback still correct (scanout buffers are not CPU-cached anyway).
+  `BASE_MEM_IMPORT_SHARED` alone makes no difference.
+- GBM on card1 works (`scratch/gpu/zerocopy/gbm_probe.c`: SCANOUT BO 2800x2000, stride 11264, AddFB2 OK), but EGL/GL
+  on it is llvmpipe even with `MESA_LOADER_DRIVER_OVERRIDE=zink`: zink's `zink_render_rdev()` (Mesa 25.0) requires a
+  DRM render node on the fd and mediatek-drm is display-only -> no Zink for Xorg glamor / DRI3 / GBM compositors.
+  PanVK also reports `VkPhysicalDeviceDrmPropertiesEXT` hasPrimary = hasRender = false (no DRM node for kbase).
+- Needed for the desktop (done 12-16, below): an own Mesa build (PanVK patches) with zink accepting a KMS-only fd (+ fixed import flags),
+  then either Xorg glamor on zink (DRI3, GPU blits, flips for fullscreen) or a Wayland compositor with a Vulkan renderer.
+
+### Own Mesa + Xorg glamor + dma-buf DRI3 (12-16) -- default, zero copy
+- Own Mesa (`tools/build_mesa.sh`): panvk-g615 3.0.0 series (Mesa 651a12d357, 227 patches, profile g615-v11-csf) +
+  `patches/mesa/0001..0004`, arm64 `debian:trixie` container `mesabuild`, prefix `/opt/mesa-opd` (zink, llvmpipe,
+  softpipe; PanVK-kbase; GBM/EGL/GLX via glvnd). Picked up system-wide by `/etc/ld.so.conf.d/00-opd-mesa.conf`, Vulkan
+  ICD `/etc/vulkan/icd.d/panvk_g615.json` -> `/opt/mesa-opd/lib/libvulkan_panfrost.so` (replaces the prebuilt v3.0.0).
+  - 0001 zink accepts a display-only KMS fd (no render node -> default Vulkan device)
+  - 0002 PanVK-kbase: BOs without `WB_MMAP` come from `/dev/dma_heap/system-uncached` (write-combined CPU mapping)
+    and, like external imports (scanout / DRI3 buffers), are imported without `BASE_MEM_COHERENT_SYSTEM`; only
+    CPU-cached BOs stay system-coherent. kbase rejects MEM_SYNC on imports, so a cached (system heap) BO imported
+    non-coherent gave the GPU stale command streams/descriptors -> `TRANSLATION_FAULT`s, zink "DEVICE LOST", frozen X
+    and twice a hard reset (first version of 0002). Coherent everywhere is safe but slow (snooping): glmark2 426.
+  - 0003 EGL platform_drm (GBM) accepts the KMS-only device for zink (EGLDevice = software device)
+  - 0004 driconf: kernel driver `mediatek` -> `dri_driver=zink` (no env override needed)
+- Xorg: `/usr/local/bin/opd-Xorg` (lightdm `xserver-command`) switches the generated xorg.conf to `AccelMethod glamor`
+  (no ShadowFB) when `/dev/mali0` and `/opt/mesa-opd` exist -> "glamor X acceleration enabled on zink Vulkan 1.4
+  (Mali-G615 MC6)", DRI3 + AIGLX on zink; falls back to the shadow fb with `GLAMOR=0` in `/etc/opd-gpu.conf`, on
+  simpledrm, or after 4 glamor starts in one boot; writes `/run/opd-xorg/accel`. `opd-gpu.service` runs before the
+  display manager. `Xsession.d/45opd-gpu-zink`: with glamor `PANVK_KBASE_DRI3=1` (PanVK presents dma-bufs; needs
+  `/dev/dma_heap/system{,-uncached}` for the video group, `70-opd-dma-heap.rules`; `KBASE_DRI3=0` -> SHM images),
+  otherwise the old kopper path.
+- vblank: Present (vsynced swaps) hung and from then on every `WAIT_VBLANK` timed out: the MTK idle manager entered
+  idle whenever the vblank refcount was 0 -- also for the moment between one delivered event and the next request,
+  while DRM keeps vblank enabled (vblankoffdelay). Idle stops the vblank irq, and as vblank is never re-enabled,
+  `enable_vblank()` never kicks the pipe out of idle. `patches/0019` (mtk_drm_lowpower.c): enter idle only when vblank
+  is disabled too. `scratch/gpu/zerocopy/vblank_test.c` (WAIT_VBLANK, events, CRTC sequence) 8/8 runs at 120 Hz;
+  `enable_idlemgr:0` in `/sys/kernel/debug/mtkfb` also fixed it but costs ~40-100 mA. Idle desktop still ~-200 mA.
+- Page flips: modesetting never flips while the software cursor is visible (`SWcursor`, needed on this panel) and has
+  no async flips here (no `DRM_CAP_ASYNC_PAGE_FLIP`), so only vsynced fullscreen windows with a hidden cursor are
+  scanned out directly; `unclutter-xfixes` (`/etc/default/unclutter`: `--timeout 3 --hide-on-touch`) hides it.
+  Everything else is a GPU blit by glamor.
+- Results (2800x2000 panel, 120 Hz): glmark2 1280x800 windowed 655 (563 with the CPU-copy path), full suite clean;
+  fullscreen `build` unsynced 372-418 fps (125 before: CPU copy), vsynced 120 fps with flips at ~14 % CPU each for
+  Xorg and glmark2 (before: 1.4 + 0.4 cores at 125 fps); full fullscreen suite (vsync and unsynced) without GPU
+  faults, X responsive, vblank OK afterwards.
+- Debug notes: Xorg debug symbols `xserver-xorg-core-dbgsym` (debian-debug); `tools/build_mesa.sh --debug` keeps
+  Mesa's. Deadlock signature of a GPU fault: Xorg in `zink_batch_usage_unflushed_wait` (device lost, batch never
+  submitted); kbase page faults show the MTK `[mmu]` map/unmap log.

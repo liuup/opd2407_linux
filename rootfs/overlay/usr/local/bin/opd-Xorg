@@ -1,0 +1,39 @@
+#!/bin/sh
+# lightdm xserver-command: start Xorg with glamor on the Mali-G615 (Zink on PanVK, own Mesa in /opt/mesa-opd)
+# when the GPU is up, else the plain shadow-framebuffer setup that opd-display-init generates.
+#
+# glamor needs the own Mesa build in /opt/mesa-opd (ld.so.conf.d/00-opd-mesa.conf; Debian's Mesa cannot run
+# Zink on the display-only mediatek-drm card) and the AccelMethod in the generated xorg.conf, switched here.
+# The decision is written to /run/opd-xorg/accel for the X session (Xsession.d/45opd-gpu-zink).
+#
+# Fallback to the shadow framebuffer: GLAMOR=0 in /etc/opd-gpu.conf, no /dev/mali0 or /opt/mesa-opd, the simpledrm
+# config, or more than GLAMOR_MAX_STARTS glamor starts in one boot (Xorg keeps dying -> lightdm keeps restarting it).
+XCONF=/etc/X11/xorg.conf.d/20-display.conf
+RUN=/run/opd-xorg
+GLAMOR=1
+GLAMOR_MAX_STARTS=4
+[ -r /etc/opd-gpu.conf ] && . /etc/opd-gpu.conf
+
+mkdir -p $RUN
+n=$(cat $RUN/glamor_starts 2>/dev/null || echo 0)
+
+accel=none
+if [ "$GLAMOR" = 1 ] && [ -e /dev/mali0 ] && [ -e /opt/mesa-opd/lib/dri/zink_dri.so ] &&
+   grep -q '"kmsdev" "/dev/dri/card' $XCONF 2>/dev/null && grep -q 'Identifier "mediatek"' $XCONF; then
+  if [ "$n" -lt "$GLAMOR_MAX_STARTS" ]; then
+    accel=glamor
+    echo $((n + 1)) > $RUN/glamor_starts
+  else
+    echo "opd-Xorg: $n glamor starts this boot, falling back to shadow fb" > /dev/kmsg 2>/dev/null
+  fi
+fi
+
+if [ $accel = glamor ]; then
+  sed -i 's/"AccelMethod" "none"/"AccelMethod" "glamor"/; s/"ShadowFB" "true"/"ShadowFB" "false"/' $XCONF
+  # Xorg itself always gets the own Mesa (clients get it through /etc/ld.so.conf.d/00-opd-mesa.conf)
+  LD_LIBRARY_PATH=/opt/mesa-opd/lib; export LD_LIBRARY_PATH
+else
+  sed -i 's/"AccelMethod" "glamor"/"AccelMethod" "none"/; s/"ShadowFB" "false"/"ShadowFB" "true"/' $XCONF
+fi
+echo $accel > $RUN/accel
+exec /usr/lib/xorg/Xorg "$@"

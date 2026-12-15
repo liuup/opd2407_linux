@@ -1,0 +1,18 @@
+diff --git a/src/util/00-mesa-defaults.conf b/src/util/00-mesa-defaults.conf
+index 2c0ce1d..128dbb8 100644
+--- a/src/util/00-mesa-defaults.conf
++++ b/src/util/00-mesa-defaults.conf
+@@ -1,6 +1,13 @@
+ <?xml version="1.0"?>
+ <!-- This file describes the drirc options that apply to all drivers. -->
+ <driconf>
++    <!-- OPD2407 (MT6897): mediatek-drm is display-only, the Mali-G615 is reached through Vulkan
++         (PanVK-kbase). Use zink for every GL/GBM client of the KMS device instead of kmsro. -->
++    <device driver="loader" kernel_driver="mediatek">
++        <application name="all">
++            <option name="dri_driver" value="zink" />
++        </application>
++    </device>
+     <device>
+         <application name="Akka Arrh" executable="Project-A.exe">
+             <option name="allow_glsl_extension_directive_midshader" value="true" />

@@ -1,0 +1,16 @@
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+index a58378b..1425423 100644
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -4291,7 +4291,10 @@ zink_render_rdev(int fd, int64_t *dev_major, int64_t *dev_minor)
+       return -1;
+ 
+    if(!(dev->available_nodes & (1 << DRM_NODE_RENDER))) {
+-      ret = -1;
++      /* Display-only KMS device (e.g. mediatek-drm next to a mali_kbase GPU
++       * that has no DRM node at all): no render node to match, so let
++       * choose_pdev() take the default Vulkan device. Scanout buffers are
++       * shared with the KMS device through dma-buf. */
+       goto free_device;
+    }
+ 

@@ -1,0 +1,49 @@
+diff --git a/src/egl/drivers/dri2/egl_dri2.c b/src/egl/drivers/dri2/egl_dri2.c
+index ede5976..fdabd02 100644
+--- a/src/egl/drivers/dri2/egl_dri2.c
++++ b/src/egl/drivers/dri2/egl_dri2.c
+@@ -862,8 +862,21 @@ dri2_setup_device(struct _egl_display *disp, EGLBoolean software)
+    } else {
+       render_fd = dri_query_compatible_render_only_device_fd(
+          dri2_dpy->fd_render_gpu);
+-      if (render_fd < 0)
++      if (render_fd < 0) {
++         /* zink on a display-only KMS device: there is no DRM render node
++          * to describe, the GPU is reached through Vulkan. Expose the
++          * software EGLDevice instead of failing initialization.
++          */
++         if (dri2_dpy->driver_name &&
++             strcmp(dri2_dpy->driver_name, "zink") == 0) {
++            dev = _eglFindDevice(-1, true);
++            if (!dev)
++               return EGL_FALSE;
++            disp->Device = dev;
++            return EGL_TRUE;
++         }
+          return EGL_FALSE;
++      }
+    }
+ 
+    dev = _eglFindDevice(render_fd, software);
+diff --git a/src/egl/drivers/dri2/platform_drm.c b/src/egl/drivers/dri2/platform_drm.c
+index 16ffd8f..c9e0d0d 100644
+--- a/src/egl/drivers/dri2/platform_drm.c
++++ b/src/egl/drivers/dri2/platform_drm.c
+@@ -610,7 +610,16 @@ get_fd_render_gpu_drm(struct gbm_dri_device *gbm_dri, int fd_display_gpu)
+       return fd_display_gpu;
+ 
+    /* Display-only device, so return a compatible render-only device. */
+-   return dri_query_compatible_render_only_device_fd(fd_display_gpu);
++   int fd = dri_query_compatible_render_only_device_fd(fd_display_gpu);
++
++   /* zink renders through Vulkan and only needs the KMS fd for scanout
++    * buffers, so a display-only device without a render node is fine.
++    */
++   if (fd < 0 && gbm_dri->driver_name &&
++       strcmp(gbm_dri->driver_name, "zink") == 0)
++      return fd_display_gpu;
++
++   return fd;
+ }
+ 
+ EGLBoolean

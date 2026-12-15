@@ -1,11 +1,24 @@
 # OPD2407: OpenGL / GLES on the Mali-G615 through Zink (GL on Vulkan) + PanVK-kbase.
-# Xorg runs modesetting without glamor (no DRI3), so Zink presents through the Vulkan X11 WSI
-# (LIBGL_KOPPER_DRI2=1). Only when opd-gpu.service brought /dev/mali0 up; otherwise Mesa keeps llvmpipe.
+# - Own Mesa in /opt/mesa-opd (ld.so.conf.d/00-opd-mesa.conf): its driconf maps the mediatek-drm card to zink,
+#   so GL clients need no override. With glamor (opd-Xorg wrote "glamor" to /run/opd-xorg/accel) they present
+#   through DRI3 and PanVK presents dma-bufs (zero copy; vsynced fullscreen windows are page-flipped while the
+#   cursor is hidden, see /etc/default/unclutter). KBASE_DRI3=0 in /etc/opd-gpu.conf falls back to SHM images.
+# - Without glamor (no DRI3), or with Debian's Mesa: Zink presents through the Vulkan X11 WSI (LIBGL_KOPPER_DRI2=1).
+# Only when opd-gpu.service brought /dev/mali0 up; otherwise Mesa keeps llvmpipe.
 # Disable with ZINK=0 in /etc/opd-gpu.conf; per app: MESA_LOADER_DRIVER_OVERRIDE=llvmpipe <app>.
 ZINK=1
+KBASE_DRI3=1
 [ -r /etc/opd-gpu.conf ] && . /etc/opd-gpu.conf
 if [ "$ZINK" = 1 ] && [ -e /dev/mali0 ]; then
   MESA_LOADER_DRIVER_OVERRIDE=zink
-  LIBGL_KOPPER_DRI2=1
-  export MESA_LOADER_DRIVER_OVERRIDE LIBGL_KOPPER_DRI2
+  export MESA_LOADER_DRIVER_OVERRIDE
+  if [ "$(cat /run/opd-xorg/accel 2>/dev/null)" = glamor ]; then
+    if [ "$KBASE_DRI3" = 1 ] && [ -r /dev/dma_heap/system ]; then
+      PANVK_KBASE_DRI3=1
+      export PANVK_KBASE_DRI3
+    fi
+  else
+    LIBGL_KOPPER_DRI2=1
+    export LIBGL_KOPPER_DRI2
+  fi
 fi

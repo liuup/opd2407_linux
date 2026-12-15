@@ -86,6 +86,7 @@ The other patches go to the module trees. Their headers are not uniform, so appl
 | 0015 | `kernel_device_modules-6.1/drivers/misc/mediatek/scp/rv/scp_dvfs.c` |
 | 0016 | `kernel_device_modules-6.1/drivers/gpu/drm/panel/ktz8866.c` |
 | 0017 | `kernel_device_modules-6.1/drivers/misc/mediatek/power_throttling/mtk_dynamic_loading_throttling.h` |
+| 0019 | `kernel_device_modules-6.1/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_lowpower.c` |
 
 ## 4. Initramfs (built into the kernel)
 
@@ -173,6 +174,18 @@ Install locations in the rootfs (`rootfs/overlay/`):
 
 Keep the display and sensor modules **out of** `/lib/modules` (symbol clashes after `depmod`, see `STATUS.md`).
 
+## 6b. Mesa (PanVK-kbase + Zink, for GL / glamor / zero-copy presentation)
+
+```sh
+git clone --depth 1 --branch 3.0.0 https://github.com/VagnerSilva/panvk-g615 scratch/gpu/panvk-g615-src
+tools/build_mesa.sh          # ~20 min the first time; container "mesabuild" (arm64 debian:trixie)
+```
+
+It fetches Mesa at the commit pinned in the clone's `sources.lock`, applies the G615 series with the clone's
+`apply-patches.sh --profile g615-v11-csf --with-kbase-sync`, then `patches/mesa/*.patch`, builds with prefix
+`/opt/mesa-opd` and writes `scratch/gpu/mesa-opd/mesa-opd.tgz` and `rootfs/mesa-opd.tgz` (step 7 unpacks the latter
+into the image). On a running tablet: `tar -C / -xzf mesa-opd.tgz && ldconfig`, then restart lightdm.
+
 ## 7. Root filesystem image
 
 ```sh
@@ -183,7 +196,9 @@ docker exec rootfsbuild bash /out/configure_rootfs.sh 8G     # config, users, ov
 ```
 
 - `configure_rootfs.sh` copies `rootfs/overlay/` (as `/out/overlay`) into the tree, runs `depmod` and enables the
-  `opd-*` services. Put the modules (step 6) and the firmware / NVRAM files into the overlay first.
+  `opd-*` services. Put the modules (step 6) and the firmware / NVRAM files into the overlay first, and
+  `rootfs/mesa-opd.tgz` (step 6b) next to the scripts; without it Xorg falls back to the shadow framebuffer and GL to
+  llvmpipe (the PanVK ICD in the overlay points into `/opt/mesa-opd`).
 - Default users and passwords are set in `configure_rootfs.sh` -- change them for anything but a USB-only setup.
 - Back up an existing `debian.img` before repacking: packages installed later on the live image are not in the
   `/rootfs` tree (see "Warnings" in `STATUS.md`).
