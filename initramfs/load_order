@@ -1,0 +1,13 @@
+mtk_wdt.ko
+mrdump.ko
+aee_aed.ko
+pinctrl-mtk-v2.ko
+pinctrl-mt6897.ko
+clk-common.ko
+clk-mt6897.ko
+clk-mt6897-peri.ko
+mtk-spmi-pmic.ko
+spmi-mtk-pmif.ko
+mt6368-regulator.ko
+phy-mtk-xsphy.ko
+mtu3.ko
