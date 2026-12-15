@@ -1,0 +1,66 @@
+# --- secrets -----------------------------------------------------------------
+.ssh_opd/
+*.pem
+*.key
+.env
+
+# --- local tooling / OS junk ---------------------------------------------------
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/settings.local.json
+
+# --- vendor sources, firmware dumps, build trees (huge / not redistributable) -
+kernel_mt6897/
+modules_dt_mt6897/
+ksbuild.sparsebundle/
+fwmeta/
+analysis/
+
+# --- device backups (partition images: personal data, device-specific) -------
+backup_misc/
+backup_slot_b/
+
+# --- build outputs -----------------------------------------------------------
+out_boot/
+rootfs/debian.img*
+rootfs/*.log
+initramfs/*.deb
+initramfs/*.tar.xz
+initramfs/debian-binary
+initramfs/initramfs.cpio*
+initramfs/usr/
+initramfs/rootfs/bin/
+initramfs/rootfs/lib/
+tools/nbdroot/nbd-attach
+rootfs/overlay/usr/local/sbin/nbd-attach
+tools/nbdroot/*.v1
+
+# binaries in general: kernel images, modules, objects, disk images, archives
+Image
+Image.lz4
+*.ko
+*.ko.*
+*.o
+*.a
+*.img
+*.bin
+*.dtb
+*.cpio
+*.cpio.gz
+*.lz4
+
+# proprietary firmware copied into the overlay (taken from the stock Android image)
+rootfs/overlay/usr/lib/firmware/
+
+# --- logs and experiment leftovers -------------------------------------------
+logs/
+*.log
+scratch/.cur_suspend_log
+scratch/audio/*.wav
+scratch/shots/*.png
+scratch/nbdtest/nbd-attach
+scratch/*.orig
+scratch/*.pre*
+scratch/*.new
