@@ -69,10 +69,11 @@ Details, root causes and measurements: [`STATUS.md`](STATUS.md).
 | Path | Content |
 |---|---|
 | `STATUS.md` | the real documentation: current state, how each subsystem was brought up, pitfalls, next steps |
-| `patches/` | patches against the vendor kernel / modules (`-p1`) and our own module sources (`opd_*.c`) |
+| `patches/` | patches against the vendor kernel / modules (targets listed in [`BUILDING.md`](BUILDING.md)) and our own module sources (`opd_*.c`) |
 | `case_fix/` | netfilter files whose names only differ by case (the kernel tree on a case-insensitive macOS volume) |
-| `kernel_config.txt` | kernel config in use |
-| `initramfs/rootfs/init` | initramfs init: USB gadget, NBD root, rescue shell |
+| `kernel/opd2407.config` | kernel config used for the Linux boot image |
+| `kernel_config.txt` | stock Android kernel config (`/proc/config.gz`), for reference |
+| `initramfs/` | `rootfs/init` (USB gadget, NBD root, rescue shell), `initramfs.list` and module `load_order` for the built-in initramfs |
 | `tools/` | Mac-side tools: boot into Linux, build/flash boot images, NBD server, HTTP proxy, ssh/scp/serial helpers, launchd services, module CRC tools |
 | `rootfs/build_rootfs.sh`, `rootfs/configure_rootfs.sh` | build the Debian rootfs image (in a privileged `debian:trixie` container) |
 | `rootfs/overlay/` | files copied into the rootfs: `opd-*` systemd services and scripts (display, Wi-Fi, BT, audio, sensors, power daemon, standby, suspend hook), udev/X11/systemd config |
@@ -99,6 +100,8 @@ is complete.
 The kernel and its modules are GPL-2.0; files derived from them in `patches/` keep that license.
 
 ## Usage (on the author's setup)
+
+Building the boot image, the modules and the rootfs from source: [`BUILDING.md`](BUILDING.md).
 
 ```sh
 tools/install_services.sh install     # Mac: NBD server (rootfs/debian.img) + HTTP proxy as launchd agents
