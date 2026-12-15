@@ -1,0 +1,582 @@
+Module                  Size  Used by
+gps_scp               131072  0 
+gps_pwr                24576  0 
+gps_drv_dl_v051       876544  0 
+msync2_frd             20480  0 
+oplus_sync_fence       32768  1 
+oplus_wifi_wsa         20480  0 
+oplus_wificapcenter    20480  0 
+oplus_connectivity_sla    28672  0 
+oplus_connectivity_routerboost    20480  0 
+oplus_bsp_waker_identify    24576  0 
+oplus_network_snapshot    28672  0 
+oplus_network_vnet     24576  0 
+oplus_network_tuning    40960  0 
+oplus_network_stats_calc    20480  0 
+oplus_network_vip_task    32768  0 
+oplus_network_sched    24576  1 
+oplus_network_score    57344  0 
+oplus_network_game_first    20480  0 
+oplus_network_dns_cache    20480  0 
+oplus_network_dns_hook    28672  0 
+oplus_network_linkpower_module    98304  0 
+oplus_network_data_module   540672  4 oplus_network_snapshot,oplus_network_vip_task,oplus_network_dns_cache,oplus_network_linkpower_module
+sg                     90112  0 
+oplus_bsp_dfr_fdleak_check    24576  0 
+oplus_bsp_dfr_pmic_monitor    20480  0 [permanent]
+oplus_bsp_dfr_force_shutdown    24576  0 [permanent]
+oplus_bsp_dfr_shutdown_detect    36864  0 
+oplus_bsp_dfr_last_boot_reason    28672  0 [permanent]
+oplus_bsp_dfr_init_watchdog    24576  0 
+oplus_bsp_dfr_hung_task_enhance    36864  8 
+oplus_bsp_dfr_combkey_monitor    24576  8 
+oplus_bsp_dfr_keyevent_handler    24576  1 oplus_bsp_dfr_combkey_monitor
+oplus_bsp_dfr_ubt      24576  0 
+oplus_bsp_dfr_theia    65536  18 oplus_bsp_dfr_hung_task_enhance,oplus_bsp_dfr_combkey_monitor
+oplus_sys_hans         28672  0 
+oplus_sys_stability_helper    20480  0 
+mtk_mbraink           368640  0 
+uload_ind              28672  0 
+load_track             20480  1 uload_ind
+pmic_tia               24576  0 
+mtk_mmdvfs_v3_start    20480  0 
+oplus_bsp_task_cpustats  2031616  0 
+oplus_bsp_task_sched   147456  0 
+oplus_bsp_sigkill_diagnosis    20480  0 
+oplus_bsp_dynamic_readahead    20480  0 
+oplus_bsp_uxmem_opt    32768  0 
+oplus_bsp_schedinfo   233472  2 oplus_bsp_dynamic_readahead,oplus_bsp_uxmem_opt
+oplus_bsp_hybridswap_zram   266240  2 
+oplus_bsp_zsmalloc     61440  1 oplus_bsp_hybridswap_zram
+oplus_bsp_kswapd_opt    28672  0 
+oplus_bsp_kshrink_slabd    20480  0 
+oplus_bsp_zram_opt     28672  0 
+sec                    40960  0 
+oplus_locking_strategy    81920  0 
+oplus_binder_strategy   118784  0 [permanent]
+mtk_disp_sec           20480  0 
+mtk_perf_common        73728  0 
+task_turbo             69632  0 
+widevine_driver        24576  0 
+hbt                    45056  0 
+haptic                528384  0 
+si_haptic             196608  0 
+haptic_feedback        28672  2 haptic,si_haptic
+mtk_pm_domain_disable_unused    20480  0 
+clk_disable_unused     20480  0 
+mtk_usb_f_rndis        40960  0 
+mtk_u_ether            49152  1 mtk_usb_f_rndis
+bt_drv_6897           286720  0 
+mtk_dvfsrc_start       20480  0 
+mtk_core_ctl           81920  0 
+atf_logger             40960  0 
+pda_drv_mt6897         69632  0 
+oplus_camera_aw36515_milkywayc1    24576  0 
+oplus_camera_gt9764v_24023    20480  0 
+oplus_camera_gt9764v_24021    20480  0 
+oplus_camera_ak7316_24021    24576  0 
+oplus_camera_dw9827c_24023    20480  0 
+oplus_camera_dw9800s_24023    20480  0 
+oplus_camera_dw9800s_24021    20480  0 
+oplus_camera_temp      20480  0 
+oplus_camera_sy7806e_yamaha    24576  0 
+oplus_camera_sy7806e_milkywayc2    24576  0 
+oplus_camera_jd5516w_24740    20480  0 
+oplus_camera_jd5516w_24021    20480  0 
+oplus_camera_gt9779_24921    20480  1 
+sub_vcm                24576  0 
+main3_vcm              24576  0 
+main2_vcm              24576  0 
+main_vcm               24576  0 
+camera_af_media        20480  0 
+t_base_tui             36864  0 
+iommu_test             20480  0 
+sapu                   32768  0 
+mtk_heap_debug         57344  0 
+gz_log_mod             24576  0 
+gz_main_mod            86016  0 
+gz_virtio_mod          24576  0 
+gz_irq_mod             24576  0 
+lm3643                 24576  0 
+flashlights_dunhuang    24576  1 
+flashlight             65536  5 oplus_camera_aw36515_milkywayc1,oplus_camera_sy7806e_yamaha,oplus_camera_sy7806e_milkywayc2,lm3643,flashlights_dunhuang
+mtk_composite          20480  0 
+oplus_mha100kn         20480  0 
+oplus_sensor_kookong_ir_pwm    20480  0 
+oplus_sensor_ir_core    28672  1 oplus_sensor_kookong_ir_pwm
+oplus_sensor_feedback    28672  0 
+oplus_sensor_deviceinfo    69632  0 
+sensorhub              86016  1 oplus_sensor_deviceinfo
+touch_boost            69632  0 
+mtk_ioctl_touch_boost    24576  1 touch_boost
+fmradio_drv_connac2x   331776  0 
+mtk_lpm_dbg_mt6897     40960  0 
+mtk_lpm_plat_v1        20480  0 
+mtk_lpm_dbg_common_v2   114688  2 mtk_mbraink,mtk_lpm_dbg_mt6897
+mtk_lpm                65536  2 mtk_lpm_plat_v1,mtk_lpm_dbg_common_v2
+wlan_drv_gen4m_6897  4431872  0 
+wmt_chrdev_wifi_connac2    49152  1 wlan_drv_gen4m_6897
+conninfra             983040  4 gps_drv_dl_v051,bt_drv_6897,fmradio_drv_connac2x,wlan_drv_gen4m_6897
+connfem                86016  2 bt_drv_6897,wlan_drv_gen4m_6897
+connscp               126976  1 gps_scp
+connadp                53248  5 gps_pwr,bt_drv_6897,wlan_drv_gen4m_6897,conninfra,connscp
+mtk_swpm_cpu_dbg_v6897    20480  0 
+mtk_swpm_core_dbg_v6897    20480  0 
+mtk_swpm_mem_dbg_v6897    20480  0 
+mtk_swpm_dbg_v6897     36864  0 
+mtk_swpm_audio_dbg_v6897    20480  1 mtk_swpm_dbg_v6897
+mtk_swpm_dbg_common_v1    20480  1 mtk_swpm_dbg_v6897
+mtk_swpm               45056  7 mtk_mbraink,mtk_swpm_cpu_dbg_v6897,mtk_swpm_core_dbg_v6897,mtk_swpm_mem_dbg_v6897,mtk_swpm_dbg_v6897,mtk_swpm_audio_dbg_v6897,mtk_swpm_dbg_common_v1
+frs                    20480  1 
+game                   20480  0 
+fpsgo                1441792  0 
+mtk_fpsgo             479232  4 mtk_mbraink,frs,game,fpsgo
+mtk_game               24576  2 game,mtk_fpsgo
+mtk_perf_ioctl_magt    28672  1 mtk_fpsgo
+mtk_perf_ioctl         32768  2 touch_boost,mtk_fpsgo
+imgsensor            4677632  4 
+imgsensor_glue         20480  1 imgsensor
+mtk_cam_isp7sp       1232896  28 
+camera_eeprom_v4l2    331776  1 mtk_cam_isp7sp
+hf_manager             57344  8 oplus_mha100kn,oplus_sensor_feedback,sensorhub,mtk_cam_isp7sp
+mtk_cm_mgr_mt6897      20480  0 
+mtk_cm_mgr             53248  2 mtk_fpsgo,mtk_cm_mgr_mt6897
+mtk_cm_ipi             20480  2 mtk_cm_mgr_mt6897,mtk_cm_mgr
+mtk_ccd_remoteproc     36864  2 
+ccd_rpmsg              36864  2 mtk_cam_isp7sp,mtk_ccd_remoteproc
+mtk_scp_vow            20480  0 
+mtk_vow                98304  3 mtk_scp_vow
+mtk_vmm_isp71_regulator    40960  0 
+mtk_ccu                49152  3 imgsensor,mtk_cam_isp7sp,mtk_vmm_isp71_regulator
+jpeg_driver            61440  0 
+mtk_vcodec_enc_v2     212992  0 
+mtk_vcodec_dec_v2     241664  0 
+mtk_jpeg               49152  0 
+mtk_vcu                94208  0 
+mtk_vcodec_common      90112  3 mtk_vcodec_enc_v2,mtk_vcodec_dec_v2,mtk_vcu
+scheduler             512000  5 oplus_locking_strategy,mtk_core_ctl,touch_boost,mtk_fpsgo,mtk_vcodec_common
+cpuqos_v3              57344  1 scheduler
+oplus_bsp_task_overload    81920  1 scheduler,[permanent]
+cpufreq_bouncing       32768  2 mtk_fpsgo,scheduler
+powerhal_cpu_ctrl      45056  3 touch_boost,mtk_fpsgo,scheduler
+mtk_ioctl_powerhal     28672  1 powerhal_cpu_ctrl
+vcp                   135168  3 mtk_vcodec_enc_v2,mtk_vcodec_dec_v2,mtk_vcu
+cpudvfs                24576  1 powerhal_cpu_ctrl
+cpufreq_sugov_ext     176128  10 oplus_locking_strategy,mtk_perf_common,task_turbo,mtk_core_ctl,mtk_fpsgo,scheduler,cpudvfs
+oplus_bsp_sched_assist   208896  11 oplus_bsp_dynamic_readahead,oplus_bsp_uxmem_opt,oplus_bsp_schedinfo,oplus_bsp_hybridswap_zram,oplus_locking_strategy,oplus_binder_strategy,mtk_core_ctl,mtk_fpsgo,scheduler,oplus_bsp_task_overload,cpufreq_sugov_ext,[permanent]
+oplus_bsp_eas_opt      57344  3 scheduler,cpufreq_sugov_ext,oplus_bsp_sched_assist,[permanent]
+oplus_bsp_memleak_detect_simple    24576  0 
+backlight_cooling      20480  0 
+charger_cooling        20480  0 
+vtskin_temp            24576  0 
+board_temp             20480  0 
+thermal_trace          53248  0 
+thermal_generic_adc    20480  0 
+pmic_temp              28672  0 
+soc_temp_lvts          94208  0 
+thermal_interface      73728  8 mtk_perf_common,mtk_core_ctl,mtk_swpm_cpu_dbg_v6897,scheduler,cpufreq_sugov_ext,vtskin_temp,thermal_trace,soc_temp_lvts
+mt6897_mt6368          81920  3 
+mtk_soc_offload_common    32768  1 
+snd_soc_mt6368        172032  2 mt6897_mt6368
+mt6368_accdet          53248  2 mt6897_mt6368,snd_soc_mt6368
+fsa4480_i2c            32768  1 mt6368_accdet
+snd_soc_mt6897_afe    790528  2 mt6897_mt6368
+snd_soc_mtk_scp_ultra    45056  2 snd_soc_mt6897_afe
+mtk_btcvsd             40960  1 
+snd_hal_feedback       24576  1 mt6897_mt6368
+snd_soc_tfa98xx       237568  0 
+snd_soc_typec_switch    36864  1 mt6368_accdet
+snd_audio_extend       20480  1 mt6897_mt6368
+snd_soc_sipa_tuning    28672  0 
+snd_soc_sipa          106496  1 mt6897_mt6368
+snd_speaker_manager    28672  3 mt6897_mt6368,snd_soc_mt6368,snd_soc_sipa
+snd_soc_aw882xx       229376  4 
+snd_soc_rt5512         36864  0 
+richtek_spm_cls        24576  1 snd_soc_rt5512
+mtk_sp_spk_amp         24576  5 mt6897_mt6368,snd_soc_tfa98xx,snd_soc_aw882xx,snd_soc_rt5512,richtek_spm_cls
+usb_offload            77824  0 
+snd_soc_mtk_common     77824  4 snd_soc_mt6897_afe,usb_offload
+mtk_scp_ultra          20480  2 snd_soc_mtk_scp_ultra,snd_soc_mtk_common
+snd_soc_audiodsp_common   151552  5 mtk_soc_offload_common,snd_soc_mt6897_afe,mtk_sp_spk_amp,snd_soc_mtk_common
+audio_ipi             335872  6 mtk_soc_offload_common,mtk_sp_spk_amp,usb_offload,snd_soc_mtk_common,snd_soc_audiodsp_common
+mtk_scp_audiocommon    36864  1 audio_ipi
+scp                   184320  12 mtk_mbraink,oplus_sensor_feedback,oplus_sensor_deviceinfo,sensorhub,connscp,mtk_scp_vow,mtk_vow,snd_soc_mtk_scp_ultra,usb_offload,snd_soc_audiodsp_common,audio_ipi,mtk_scp_audiocommon
+adsp_v2                24576  0 
+nvmem_mt635x_efuse     20480  2 
+mali_dmabuf_test_mt6897_r44    36864  0 
+mali_kbase_mt6897_r44  2424832  36 
+mtk_sec_heap           45056  8 mtk_disp_sec,widevine_driver,t_base_tui,sapu,mtk_heap_debug,gz_main_mod,mtk_cam_isp7sp,mali_kbase_mt6897_r44
+gt9896s                94208  0 
+gt9895                110592  0 
+tui_common             20480  3 t_base_tui,gt9896s,gt9895
+apusys               1257472  0 
+apu_top               278528  1 apusys
+tmem_ffa               90112  4 t_base_tui,gz_main_mod,mali_kbase_mt6897_r44,mtk_sec_heap
+mali_mgm_mt6897_r44    45056  1 
+mali_prot_alloc_mt6897_r44    20480  1 
+ged                   450560  4 mtk_mbraink,mtk_swpm_dbg_common_v1,mtk_fpsgo,mali_kbase_mt6897_r44
+mtk_gpu_qos            24576  1 ged
+mtk_qos                36864  5 mtk_perf_common,mtk_swpm_dbg_v6897,mtk_swpm,apusys,mtk_gpu_qos
+mtk_gpufreq_mt6897     81920  0 
+mtk_peak_power_budget    69632  2 flashlight,apusys
+mtk_gpu_power_throttling    28672  0 
+mtk_gpufreq_wrapper    98304  7 mtk_mbraink,thermal_interface,mali_kbase_mt6897_r44,ged,mtk_gpu_qos,mtk_gpufreq_mt6897,mtk_gpu_power_throttling
+mtk_pbm                36864  2 flashlight,mtk_gpufreq_wrapper
+mtk_mdpm              110592  1 mtk_pbm
+mtk_cpu_power_throttling    32768  0 
+mtk_bp_thl             24576  2 mtk_gpu_power_throttling,mtk_cpu_power_throttling
+mtk_dynamic_loading_throttling    24576  1 mtk_pbm
+mtk_low_battery_throttling    40960  5 connadp,mtk_peak_power_budget,mtk_gpu_power_throttling,mtk_cpu_power_throttling,mtk_dynamic_loading_throttling
+mtk_battery_oc_throttling    24576  4 flashlight,mtk_peak_power_budget,mtk_gpu_power_throttling,mtk_cpu_power_throttling
+sspm_v3                28672  7 mtk_swpm_cpu_dbg_v6897,mtk_swpm_core_dbg_v6897,mtk_swpm_mem_dbg_v6897,mtk_swpm_dbg_v6897,mtk_swpm,ged,mtk_qos
+mtk_irtx_pwm           20480  0 
+mtk_pwm                49152  3 flashlights_dunhuang,oplus_sensor_kookong_ir_pwm,mtk_irtx_pwm
+rps_perf               20480  1 mtk_u_ether
+trace_mmstat           32768  0 
+mtk_gpu_hal            57344  8 mtk_perf_common,mtk_swpm_dbg_common_v1,mali_kbase_mt6897_r44,ged,mtk_gpu_qos,mtk_gpufreq_mt6897,mtk_gpufreq_wrapper,trace_mmstat
+mtk_ssc_dbg_v2         20480  0 
+mtk_ssc                20480  1 mtk_ssc_dbg_v2
+mtk_pmic_oc_debug      24576  0 
+camera_dpe_isp7sp     479232  1 
+mtk_aie_debug_7sp      20480  0 
+mtk_aie               176128  1 mtk_aie_debug_7sp
+mtk_imgsys_isp7sp     147456  0 
+mtk_imgsys_v4l2       204800  1 mtk_imgsys_isp7sp
+mtk_imgsys_cmdq      1212416  1 mtk_imgsys_v4l2
+mtk_ipesys_me          20480  1 mtk_imgsys_v4l2
+mtk_hcp               155648  4 mtk_imgsys_isp7sp,mtk_imgsys_v4l2
+mtk_et                 24576  0 
+cmdq_sec_drv           57344  7 mtk_disp_sec,mtk_aie,mtk_imgsys_cmdq,[permanent]
+gz_tz_system           57344  5 sapu,gz_main_mod,mtk_cam_isp7sp,tmem_ffa,cmdq_sec_drv
+gz_ipc_mod             49152  2 gz_main_mod,gz_tz_system
+gz_trusty_mod          36864  7 sapu,gz_log_mod,gz_main_mod,gz_virtio_mod,gz_irq_mod,gz_tz_system,gz_ipc_mod
+mtk_vmm_notifier       20480  0 
+clk_dbg_mt6897         36864  0 
+fhctl                  90112  0 
+mcupm                  40960  1 fhctl
+gpueb                  65536  4 ged,mtk_gpufreq_mt6897,mtk_gpufreq_wrapper,fhctl
+spmi_mtk_mpu           20480  0 
+syscon_reboot_mode     20480  0 
+reboot_mode            20480  1 syscon_reboot_mode
+mac80211             1052672  0 
+cfg80211             1085440  2 wlan_drv_gen4m_6897,mac80211
+oplus_freqqos_monitor    45056  0 
+horae_shell_temp       24576  0 
+oplus_bsp_midas      2568192  1 
+oplus_bsp_synaptics_tcm2   335872  0 
+oplus_bsp_pogo_keyboard    90112  0 
+oplus_magcvr_mxm1120    28672  0 
+oplus_magcvr_ak09973    24576  0 
+oplus_magnetic_cover    45056  2 oplus_magcvr_mxm1120,oplus_magcvr_ak09973
+oplus_ft3683g          40960  0 [permanent]
+oplus_hbp_core         86016  1 oplus_ft3683g,[permanent]
+oplus_bsp_dfr_shutdown_speed    16384  0 
+oplus_bsp_dfr_kmsg_wb    20480  0 
+oplus_bsp_dfr_phoenix    45056  1 oplus_bsp_dfr_kmsg_wb,[permanent]
+oplus_bsp_cpu_game     32768  1 mtk_fpsgo
+oplus_bsp_game_opt     86016  0 
+oplus_cam_event_report    28672  1 imgsensor
+oplus_secure_guard     40960  0 
+oplus_secure_common    32768  0 
+oplus_bsp_uff_fp_driver    65536  0 
+nfc                   114688  0 
+mac802154             118784  0 
+ieee802154_socket      40960  0 
+ieee802154_6lowpan     28672  0 
+ieee802154            126976  3 mac802154,ieee802154_socket,ieee802154_6lowpan
+nhc_udp                20480  0 
+nhc_routing            20480  0 
+nhc_mobility           20480  0 
+nhc_ipv6               20480  0 
+nhc_hop                20480  0 
+nhc_fragment           20480  0 
+nhc_dest               20480  0 
+6lowpan                32768  8 ieee802154_6lowpan,nhc_udp,nhc_routing,nhc_mobility,nhc_ipv6,nhc_hop,nhc_fragment,nhc_dest
+diag                   20480  0 
+tipc                  376832  1 diag
+l2tp_ppp               40960  0 
+l2tp_core              69632  1 l2tp_ppp
+hidp                   53248  0 
+rfcomm                 86016  0 
+can_gw                 32768  0 
+can_bcm                32768  0 
+can_raw                40960  0 
+can                    32768  3 can_gw,can_bcm,can_raw
+8021q                  45056  0 
+btsdio                 20480  0 
+hci_uart               81920  0 
+btqca                  24576  1 hci_uart
+btbcm                  28672  1 hci_uart
+bluetooth             761856  8 bt_drv_6897,hidp,rfcomm,btsdio,hci_uart,btqca,btbcm
+rfkill                 40960  3 cfg80211,nfc,bluetooth
+ftdi_sio               65536  0 
+usbserial              49152  1 ftdi_sio
+cdc_acm                40960  0 
+r8153_ecm              20480  0 
+aqc111                 32768  0 
+cdc_ncm                36864  0 
+cdc_eem                20480  0 
+cdc_ether              20480  2 r8153_ecm,cdc_ncm
+ax88179_178a           45056  0 
+asix                   53248  0 
+usbnet                 53248  7 r8153_ecm,aqc111,cdc_ncm,cdc_eem,cdc_ether,ax88179_178a,asix
+r8152                 155648  1 r8153_ecm
+rtl8150                24576  0 
+pptp                   40960  0 
+pppox                  24576  2 l2tp_ppp,pptp
+ppp_mppe               20480  0 
+ppp_deflate            20480  0 
+bsd_comp               20480  0 
+ppp_generic            73728  6 l2tp_ppp,pptp,pppox,ppp_mppe,ppp_deflate,bsd_comp
+slhc                   20480  1 ppp_generic
+slcan                  32768  0 
+vcan                   20480  0 
+can_dev                53248  2 slcan,vcan
+mii                    24576  4 ax88179_178a,asix,usbnet,r8152
+libarc4                20480  2 mac80211,ppp_mppe
+kheaders             3969024  0 
+oplus_uprobe           49152  0 
+oplus_storage_log      24576  1 oplus_uprobe
+oplus_network_nfc_thn31    57344  0 
+oplus_network_nfc_sn_ese    28672  0 
+oplus_network_nfc_i2c    40960  1 oplus_network_nfc_sn_ese
+sim_detect             20480  0 
+oplus_gpio             32768  0 
+oplus_bsp_proactive_compact    24576  0 
+oplus_camera_aw37004dnr_regulator    20480  0 
+oplus_camera_wl28681c1_regulator    20480  0 
+last_bus               49152  0 
+bus_parity             24576  0 
+dbg_error_flag         20480  2 last_bus,bus_parity
+usb_meta               36864  0 
+mtk_socinfo            20480  0 
+emi_slb                20480  0 [permanent]
+smpu_hook_v1           20480  0 [permanent]
+smpu                   24576  1 smpu_hook_v1,[permanent]
+emi_mpu                20480  1 smpu,[permanent]
+mediatek_cpufreq_hw    28672  0 
+slbc_mt6897            57344  0 
+slbc_ipi               36864  1 slbc_mt6897
+slbc_trace             24576  1 slbc_mt6897
+oplus_bsp_cpufreq_health    24576  1 mediatek_cpufreq_hw,[permanent]
+oplus_bsp_omrg         49152  1 mediatek_cpufreq_hw
+adsp                  114688  8 usb_offload,snd_soc_mtk_common,snd_soc_audiodsp_common,audio_ipi,mtk_scp_audiocommon,scp,adsp_v2
+reset_ti_syscon        20480  3 
+pmic_lvsys_notify      20480  1 mtk_low_battery_throttling
+mtk_swpm_perf_arm_pmu    28672  2 mtk_mbraink,mtk_swpm_dbg_common_v1
+arm_dsu_pmu            28672  0 
+mtk_mbox_mailbox       20480  2 [permanent]
+tcpci_late_sync        20480  0 [permanent]
+oplus_wireless_pen     57344  0 
+oplus_bsp_ist_up       24576  0 
+oplus_bsp_ist_down     28672  0 
+oplus_bsp_mxm_up       28672  0 
+oplus_bsp_mxm_down     28672  0 
+oplus_bsp_tri_key      77824  4 oplus_bsp_ist_up,oplus_bsp_ist_down,oplus_bsp_mxm_up,oplus_bsp_mxm_down
+oplus_bsp_tp_tcm_S3910   147456  0 
+oplus_bsp_tp_syna_common    45056  1 oplus_bsp_tp_tcm_S3910
+oplus_bsp_tp_ft3683g   176128  0 
+oplus_bsp_tp_focal_common    49152  1 oplus_bsp_tp_ft3683g
+oplus_bsp_tp_nt36532_noflash   114688  0 
+oplus_bsp_tp_novatek_common    32768  1 oplus_bsp_tp_nt36532_noflash
+oplus_bsp_tp_common   397312  6 oplus_bsp_tp_tcm_S3910,oplus_bsp_tp_syna_common,oplus_bsp_tp_ft3683g,oplus_bsp_tp_focal_common,oplus_bsp_tp_nt36532_noflash,oplus_bsp_tp_novatek_common
+oplus_bsp_tp_custom    20480  4 oplus_bsp_synaptics_tcm2,oplus_bsp_tp_tcm_S3910,oplus_bsp_tp_ft3683g,oplus_bsp_tp_common
+extcon_mtk_usb         24576  0 
+leds_mtk_pwm           20480  0 
+leds_mtk_disp          20480  0 
+pwm_mtk_disp           20480  0 
+mt6375_battery        393216  1 
+pmic_lbat_service      32768  3 wlan_drv_gen4m_6897,mtk_low_battery_throttling,mt6375_battery
+rt_pd_manager          24576  0 
+mtk_pep                32768  0 
+mtk_pep20              45056  0 
+mtk_pd_charging        40960  0 
+mtk_pep45              57344  0 
+mtk_pep40              53248  0 
+oplus_chg_v2         3489792  6 mt6375_battery,mtk_pep,mtk_pep20,mtk_pd_charging,mtk_pep45,mtk_pep40
+oplus_bsp_fw_update    20480  3 oplus_bsp_synaptics_tcm2,oplus_bsp_tp_common,oplus_chg_v2
+test_kit               45056  1 oplus_chg_v2
+oplus_magcvr_notify    20480  2 oplus_magnetic_cover,oplus_chg_v2
+ufcs_class            131072  1 oplus_chg_v2
+mtk_pd_adapter         24576  0 
+mtk_chg_type_det       20480  0 
+tcpc_mt6375            49152  1 oplus_chg_v2
+mt6375_charger         77824  3 oplus_chg_v2
+tcpc_class            348160  10 fsa4480_i2c,snd_soc_typec_switch,tcpci_late_sync,extcon_mtk_usb,rt_pd_manager,oplus_chg_v2,mtk_pd_adapter,mtk_chg_type_det,tcpc_mt6375,mt6375_charger
+pd_dbg_info            20480  2 tcpc_mt6375,tcpc_class
+mtk_charger_algorithm_class    24576  6 mtk_pep,mtk_pep20,mtk_pd_charging,mtk_pep45,mtk_pep40,oplus_chg_v2
+charger_class          61440  8 mtk_pep,mtk_pep20,mtk_pd_charging,mtk_pep45,mtk_pep40,oplus_chg_v2,mtk_chg_type_det,mt6375_charger
+adapter_class          24576  5 mtk_pd_charging,mtk_pep45,mtk_pep40,oplus_chg_v2,mtk_pd_adapter
+mt6375_auxadc          24576  0 
+mt6375_adc             20480  0 
+industrialio_triggered_buffer    20480  1 mt6375_adc
+kfifo_buf              20480  1 industrialio_triggered_buffer
+rtc_mt6685             40960  1 
+rt6160_regulator       20480  0 
+rt5133_regulator       28672  0 
+extdev_io_class        20480  1 rt5133_regulator
+mt6375                 20480  0 
+spi_mt65xx             36864  3 gt9896s,gt9895,oplus_bsp_uff_fp_driver
+i2c_mt65xx             45056  0 
+regulator_vibrator     20480  0 
+mtk_pmic_keys          20480  0 
+mtk_kpd                32768  1 mtk_pmic_keys
+pidmap                 24576  0 
+phy_mtk_ufs            20480  1 
+mtk_mmc                57344  0 
+rpmb_mtk               69632  1 mtk_mmc,[permanent]
+ufs_mediatek_mod      208896  1 rpmb_mtk
+rpmb                   24576  1 ufs_mediatek_mod
+ufs_mediatek_dbg       49152  1 ufs_mediatek_mod
+mtk_mmc_dbg           184320  1 mtk_mmc
+cqhci                  36864  1 mtk_mmc
+blocktag               77824  5 mtk_perf_common,mtk_mmc,ufs_mediatek_mod,mtk_mmc_dbg,cqhci
+pinctrl_mtk_common_v2_debug    28672  3 mtk_lpm_dbg_common_v2,i2c_mt65xx,mtk_mmc
+mtk_spmi_pmic_adc      24576  0 
+isee_ffa              204800  0 
+mcDrvModule_ffa       335872  11 t_base_tui,tmem_ffa,rpmb_mtk
+teeperf                24576  0 
+ffa_v10                28672  4 gz_main_mod,tmem_ffa,isee_ffa,mcDrvModule_ffa
+clkbuf                 69632  0 
+mt6338_core            20480  0 
+mt6685_audclk          20480  1 snd_soc_mt6368
+mt6685_core            20480  0 
+usb_dp_selector        20480  0 
+ps5170                 24576  0 
+mux_switch             28672  6 snd_soc_typec_switch,usb_dp_selector,ps5170
+usb_boost              40960  1 usb_offload
+mtu3                  135168  3 usb_offload,usb_boost
+xhci_mtk_hcd_v2       299008  2 usb_offload,usb_boost
+phy_mtk_xsphy          65536  2 
+8250_mtk               98304  1 oplus_bsp_pogo_keyboard
+uarthub_drv           204800  1 8250_mtk
+cdt_integrity          16384  0 
+oplus_ftm_mode         16384  0 
+oplus_bootargs         20480  0 [permanent]
+kernel_fb              24576  14 oplus_bsp_dfr_combkey_monitor,haptic_feedback,oplus_mha100kn,oplus_sensor_feedback,imgsensor,scp,oplus_bsp_pogo_keyboard,oplus_cam_event_report,oplus_bsp_ist_up,oplus_bsp_ist_down,oplus_bsp_mxm_up,oplus_bsp_mxm_down,oplus_bsp_tri_key,oplus_chg_v2
+olc                    24576  7 imgsensor,oplus_bsp_synaptics_tcm2,oplus_hbp_core,oplus_bsp_uff_fp_driver,oplus_bsp_tri_key,oplus_bsp_tp_common,oplus_chg_v2
+mtk_uart_apdma         45056  3 8250_mtk
+aee_rs                 24576  0 
+mediatek_drm_panel_drv   180224  0 
+mediatek_drm_gateic    40960  2 leds_mtk_disp,mediatek_drm_panel_drv
+oplus24921_nt36532w_2800_2000_dual_dsi_vdo_144hz_csot   520192  1 leds_mtk_disp
+ktz8866                24576  1 oplus24921_nt36532w_2800_2000_dual_dsi_vdo_144hz_csot
+panel_samsung_ana6705_cmd   458752  0 
+panel_ae016_p_7_a0014_dsi_cmd   405504  0 
+ac232_p_7_a0014_dsi_cmd_panel_t0   307200  0 
+ac230_p_7_a0014_dsi_cmd_panel_t0   307200  0 
+ac230_p_3_a0004_dsi_cmd_panel_t1   282624  0 
+ac230_p_7_a0014_dsi_cmd_panel_t1   315392  0 
+ac222_p_7_a0014_dsi_cmd_panel   389120  0 
+panel_ac222_p_7_a0014_dsi_cmd   290816  0 
+panel_nt37801_cmd_fhd   233472  0 
+panel_truly_nt35595_cmd   151552  0 
+panel_truly_td4330_cmd    90112  0 
+panel_alpha_jdi_nt36672e_vdo_120hz_hfp   278528  0 
+panel_alpha_jdi_nt36672e_cphy_vdo   266240  0 
+panel_alpha_jdi_nt36672e_vdo_120hz   278528  0 
+panel_alpha_jdi_nt36672e_vdo_60hz   135168  0 
+rt4831a_drv            24576  5 leds_mtk_disp,panel_nt37801_cmd_fhd,panel_alpha_jdi_nt36672e_vdo_120hz_hfp,panel_alpha_jdi_nt36672e_vdo_120hz,panel_alpha_jdi_nt36672e_vdo_60hz
+ac164_p_7_a0001_cmd_panel   327680  0 
+ac164_p_3_a0001_cmd_panel   323584  0 
+device_info            36864  15 oplus_bsp_synaptics_tcm2,oplus_bsp_tp_common,oplus_chg_v2,ufs_mediatek_dbg,oplus24921_nt36532w_2800_2000_dual_dsi_vdo_144hz_csot,panel_ae016_p_7_a0014_dsi_cmd,ac232_p_7_a0014_dsi_cmd_panel_t0,ac230_p_7_a0014_dsi_cmd_panel_t0,ac230_p_3_a0004_dsi_cmd_panel_t1,ac230_p_7_a0014_dsi_cmd_panel_t1,ac222_p_7_a0014_dsi_cmd_panel,panel_ac222_p_7_a0014_dsi_cmd,panel_truly_td4330_cmd,ac164_p_7_a0001_cmd_panel,ac164_p_3_a0001_cmd_panel,[permanent]
+mediatek_drm         3538944  35 msync2_frd,mtk_disp_sec,t_base_tui,oplus_sensor_deviceinfo,mtk_fpsgo,thermal_interface,ged,leds_mtk_pwm,leds_mtk_disp,usb_dp_selector,aee_rs,mediatek_drm_panel_drv,mediatek_drm_gateic,oplus24921_nt36532w_2800_2000_dual_dsi_vdo_144hz_csot,panel_samsung_ana6705_cmd,panel_ae016_p_7_a0014_dsi_cmd,ac232_p_7_a0014_dsi_cmd_panel_t0,ac230_p_7_a0014_dsi_cmd_panel_t0,ac230_p_3_a0004_dsi_cmd_panel_t1,ac230_p_7_a0014_dsi_cmd_panel_t1,ac222_p_7_a0014_dsi_cmd_panel,panel_ac222_p_7_a0014_dsi_cmd,ac164_p_7_a0001_cmd_panel,ac164_p_3_a0001_cmd_panel
+oplus_bsp_tp_notify    20480  6 oplus_bsp_synaptics_tcm2,oplus_hbp_core,oplus_bsp_uff_fp_driver,oplus_bsp_tp_common,oplus24921_nt36532w_2800_2000_dual_dsi_vdo_144hz_csot,mediatek_drm
+drm_display_helper    163840  1 mediatek_drm
+mtk_afe_external       24576  9 mtk_scp_vow,mtk_soc_offload_common,snd_soc_mtk_scp_ultra,snd_soc_mtk_common,mtk_scp_ultra,snd_soc_audiodsp_common,scp,adsp_v2,mediatek_drm
+leds_mtk               28672  7 backlight_cooling,thermal_interface,leds_mtk_pwm,leds_mtk_disp,mediatek_drm_gateic,rt4831a_drv,mediatek_drm
+mtk_boot_common        20480  17 haptic,si_haptic,oplus_bsp_synaptics_tcm2,oplus_bsp_dfr_phoenix,oplus_network_nfc_i2c,oplus_bsp_tp_common,oplus_chg_v2,i2c_mt65xx,panel_ae016_p_7_a0014_dsi_cmd,ac232_p_7_a0014_dsi_cmd_panel_t0,ac230_p_7_a0014_dsi_cmd_panel_t0,ac230_p_3_a0004_dsi_cmd_panel_t1,ac230_p_7_a0014_dsi_cmd_panel_t1,ac222_p_7_a0014_dsi_cmd_panel,ac164_p_7_a0001_cmd_panel,ac164_p_3_a0001_cmd_panel,mediatek_drm,[permanent]
+oplus_bsp_boot_projectinfo    24576  20 oplus_wifi_wsa,oplus_bsp_dfr_shutdown_detect,oplus_bsp_dfr_hung_task_enhance,wlan_drv_gen4m_6897,connfem,mt6368_accdet,snd_soc_tfa98xx,oplus_bsp_pogo_keyboard,oplus_bsp_dfr_kmsg_wb,oplus_bsp_dfr_phoenix,oplus_wireless_pen,oplus_bsp_tp_custom,mt6375_battery,oplus_chg_v2,mt6375_charger,i2c_mt65xx,mtk_kpd,ktz8866,device_info,mediatek_drm,[permanent]
+oplusboot              20480  3 oplus_secure_guard,oplus_bsp_tp_common,oplus_bsp_boot_projectinfo
+buildvariant           16384  1 oplus_bsp_boot_projectinfo
+mtk_panel_ext          24576  23 gt9896s,gt9895,leds_mtk_disp,mediatek_drm_panel_drv,oplus24921_nt36532w_2800_2000_dual_dsi_vdo_144hz_csot,panel_samsung_ana6705_cmd,panel_ae016_p_7_a0014_dsi_cmd,ac232_p_7_a0014_dsi_cmd_panel_t0,ac230_p_7_a0014_dsi_cmd_panel_t0,ac230_p_3_a0004_dsi_cmd_panel_t1,ac230_p_7_a0014_dsi_cmd_panel_t1,ac222_p_7_a0014_dsi_cmd_panel,panel_ac222_p_7_a0014_dsi_cmd,panel_nt37801_cmd_fhd,panel_truly_nt35595_cmd,panel_truly_td4330_cmd,panel_alpha_jdi_nt36672e_vdo_120hz_hfp,panel_alpha_jdi_nt36672e_cphy_vdo,panel_alpha_jdi_nt36672e_vdo_120hz,panel_alpha_jdi_nt36672e_vdo_60hz,ac164_p_7_a0001_cmd_panel,ac164_p_3_a0001_cmd_panel,mediatek_drm
+drm_dma_helper         28672  1 mediatek_drm
+mtk_mml_mt6897         32768  0 
+mtk_mml              1986560  2 mediatek_drm,mtk_mml_mt6897
+mdp_drv_mt6897        524288  2 
+cmdq_helper_inf        53248  1 mdp_drv_mt6897
+cmdq_platform_mt6897    20480  0 [permanent]
+mtk_mminfra_imax       24576  0 
+mtk_slbc               32768  13 mtk_cam_isp7sp,mtk_vcodec_enc_v2,mtk_vcodec_dec_v2,mtk_jpeg,cpuqos_v3,apusys,mtk_hcp,slbc_mt6897,slbc_ipi,adsp,mediatek_drm,mtk_mml,mtk_mminfra_imax,[permanent]
+mtk_mminfra_debug      32768  1 mediatek_drm
+tinysys_scmi           24576  10 mtk_cm_ipi,mali_kbase_mt6897_r44,mtk_qos,sspm_v3,mtk_ssc,slbc_ipi,mediatek_drm,mtk_mml,mtk_mminfra_debug
+mtk_cmdq_drv_ext      319488  60 mtk_disp_sec,mtk_cam_isp7sp,mtk_vcu,camera_dpe_isp7sp,mtk_aie,mtk_imgsys_isp7sp,mtk_imgsys_cmdq,cmdq_sec_drv,panel_ae016_p_7_a0014_dsi_cmd,ac232_p_7_a0014_dsi_cmd_panel_t0,ac230_p_7_a0014_dsi_cmd_panel_t0,ac230_p_3_a0004_dsi_cmd_panel_t1,ac230_p_7_a0014_dsi_cmd_panel_t1,ac222_p_7_a0014_dsi_cmd_panel,ac164_p_7_a0001_cmd_panel,ac164_p_3_a0001_cmd_panel,mediatek_drm,mtk_mml_mt6897,mtk_mml,mdp_drv_mt6897,cmdq_helper_inf,cmdq_platform_mt6897,mtk_mminfra_imax,mtk_mminfra_debug,[permanent]
+oplus_mm_kevent_fb     28672  13 vcp,mt6897_mt6368,mt6368_accdet,snd_soc_mt6897_afe,snd_hal_feedback,snd_soc_tfa98xx,snd_soc_typec_switch,snd_soc_sipa,snd_soc_aw882xx,snd_soc_audiodsp_common,scp,adsp,oplus24921_nt36532w_2800_2000_dual_dsi_vdo_144hz_csot
+oplus_mm_kevent        24576  1 oplus_mm_kevent_fb
+system_heap            69632  99 mtk_heap_debug,mtk_cam_isp7sp,mtk_ccu,jpeg_driver,mtk_vcodec_dec_v2,mtk_vcodec_common,vcp,mtk_sec_heap,ged,mtk_aie,mtk_hcp,mediatek_drm,mtk_mml,mdp_drv_mt6897
+mtk_iommu              69632  87 
+iommu_secure           32768  1 mtk_iommu
+iommu_debug           192512  10 mtk_cam_isp7sp,mtk_vcodec_enc_v2,mtk_vcodec_dec_v2,apusys,mtk_aie_debug_7sp,mtk_imgsys_v4l2,mediatek_drm,mdp_drv_mt6897,mtk_cmdq_drv_ext,mtk_iommu
+mmqos_mt6897           36864  0 
+mmqos_common          126976  3 mtk_cam_isp7sp,mediatek_drm,mmqos_mt6897
+mtk_mmdvfs_debug       36864  2 mtk_mmdvfs_v3_start,mmqos_common
+mtk_mmdvfs             28672  3 mediatek_drm,mmqos_common,mtk_mmdvfs_debug
+mmprofile             114688  5 cmdq_sec_drv,mediatek_drm,mdp_drv_mt6897,mtk_cmdq_drv_ext,mtk_mmdvfs
+mtk_mmdvfs_v3          73728  15 mtk_mmdvfs_v3_start,pda_drv_mt6897,mtk_cam_isp7sp,jpeg_driver,mtk_vcodec_enc_v2,mtk_vcodec_dec_v2,mtk_jpeg,camera_dpe_isp7sp,mtk_imgsys_v4l2,mtk_imgsys_cmdq,mtk_vmm_notifier,mtk_mml,mdp_drv_mt6897,mmqos_common,mtk_mmdvfs_debug
+vcp_status             24576  8 mtk_vcodec_dec_v2,vcp,mtk_imgsys_cmdq,mediatek_drm,mtk_mminfra_debug,mtk_cmdq_drv_ext,mmqos_common,mtk_mmdvfs_v3
+mtk_tinysys_ipi        28672  16 sensorhub,connscp,mtk_vow,mtk_vcodec_enc_v2,mtk_vcodec_dec_v2,vcp,snd_soc_mtk_scp_ultra,snd_soc_audiodsp_common,scp,ged,mtk_gpufreq_wrapper,fhctl,mcupm,gpueb,mmqos_common,mtk_mmdvfs_v3
+mtk_rpmsg_mbox         20480  1 mtk_tinysys_ipi
+mtk_mbox               45056  8 vcp,mtk_scp_audiocommon,scp,mcupm,gpueb,adsp,mtk_tinysys_ipi,mtk_rpmsg_mbox
+mtk_mmdvfs_ftrace      36864  1 mtk_mmdvfs_debug
+mtk_icc_core           40960  11 pda_drv_mt6897,mtk_cam_isp7sp,mtk_ccu,mtk_vcodec_enc_v2,mtk_vcodec_dec_v2,mtk_jpeg,mtk_imgsys_cmdq,mediatek_drm,mtk_mml,mdp_drv_mt6897,mmqos_common
+mtk_smi_dbg            49152  16 mtk_cam_isp7sp,mtk_ccu,jpeg_driver,mtk_vcodec_enc_v2,vcp,mtk_imgsys_cmdq,mediatek_drm,mtk_mml,mdp_drv_mt6897,mtk_mminfra_debug,mtk_cmdq_drv_ext,mtk_iommu,mmqos_common,mtk_mmdvfs_debug,mtk_mmdvfs,mtk_mmdvfs_v3,[permanent]
+emi                    36864  8 mtk_vcodec_enc_v2,mtk_vcodec_dec_v2,mali_kbase_mt6897_r44,mali_mgm_mt6897_r44,mtk_qos,adsp,mmqos_common,mtk_smi_dbg,[permanent]
+mtk_smi               176128  7 mtk_cam_isp7sp,mtk_vcodec_enc_v2,mtk_imgsys_isp7sp,mtk_imgsys_v4l2,mediatek_drm,mmqos_common,mtk_smi_dbg
+mtk_dvfsrc_helper      86016  3 mtk_mbraink,mtk_perf_common,usb_boost
+mtk_dramc              24576  6 mtk_cm_mgr_mt6897,thermal_interface,mtk_qos,mediatek_drm,mmqos_common,mtk_dvfsrc_helper,[permanent]
+clk_fmeter_mt6897      28672  0 
+pd_chk_mt6897          40960  0 
+clk_chk_mt6897         65536  1 pd_chk_mt6897
+clk_bringup            20480  0 
+mtk_emi                24576  0 
+mtk_dvfsrc_devfreq     20480  0 
+mtk_dvfsrc_regulator    32768  16 
+mtk_dvfsrc             53248  8 mtk_fpsgo,mtk_cm_mgr_mt6897,usb_boost,mmqos_common,mtk_dvfsrc_helper,mtk_emi,mtk_dvfsrc_devfreq,mtk_dvfsrc_regulator
+mt6897_dcm             40960  0 
+mtk_dcm                20480  1 mt6897_dcm
+mtk_scpsys_bringup     20480  0 
+mtk_scpsys_mt6897      53248  0 
+mtk_scpsys             98304  2 mtk_dvfsrc,mtk_scpsys_mt6897
+mtk_vmm_spm            24576  0 
+mt6368_regulator       32768  26 
+mt6373_regulator       36864  1 oplus_chg_v2
+mt6363_regulator       40960  25 
+mt6315_regulator       20480  3 
+spmi_mtk_pmif          69632  1 clkbuf
+mtk_spmi_pmic          40960  0 
+mtk_pmic_wrap          40960  0 
+clk_mt6897_ccu         20480  0 
+clk_mt6897_vcodec      20480  0 
+clk_mt6897_vlp         20480  0 
+clk_mt6897_mdpsys      28672  0 
+clk_mt6897_bus         20480  0 
+clk_mt6897_peri        28672  0 
+clk_mt6897_mmsys       36864  0 
+clk_mt6897_img         28672  0 
+clk_mt6897_cam         28672  0 
+clk_mt6897_adsp        28672  0 
+clk_mt6897             65536  0 
+clk_common            397312  25 mtk_cam_isp7sp,vcp,usb_offload,scp,clk_dbg_mt6897,fhctl,adsp,mediatek_drm,mtk_mminfra_debug,mtk_mmdvfs_debug,mtk_mmdvfs_v3,clk_fmeter_mt6897,pd_chk_mt6897,clk_chk_mt6897,clk_mt6897_ccu,clk_mt6897_vcodec,clk_mt6897_vlp,clk_mt6897_mdpsys,clk_mt6897_bus,clk_mt6897_peri,clk_mt6897_mmsys,clk_mt6897_img,clk_mt6897_cam,clk_mt6897_adsp,clk_mt6897
+pinctrl_mt6897         90112  20 [permanent]
+pinctrl_mtk_v2         81920  38 test_kit,pinctrl_mtk_common_v2_debug,pinctrl_mt6897
+device_apc_mt6897      86016  0 
+device_apc_common      53248  8 conninfra,vcp,mtk_gpufreq_wrapper,adsp,mtk_mminfra_debug,mtk_cmdq_drv_ext,clk_chk_mt6897,device_apc_mt6897
+sec_rng                20480  0 
+timer_mediatek         24576  0 
+mtk_wdt                20480  1 
+nvmem_mtk_devinfo      20480  0 
+oplus_boost_pool_mtk    45056  1 system_heap
+oplus_bsp_mm_osvelte    65536  6 oplus_bsp_uxmem_opt,mali_kbase_mt6897_r44,system_heap,oplus_boost_pool_mtk
+log_store              28672  0 
+mtk_printk_ctrl        28672  1 mtk_cam_isp7sp
+mtk_disp_notify        20480  20 oplus_bsp_dfr_theia,oplus_bsp_hybridswap_zram,bt_drv_6897,oplus_sensor_deviceinfo,wlan_drv_gen4m_6897,conninfra,mtk_cm_mgr,gt9896s,gt9895,oplus_bsp_synaptics_tcm2,oplus_bsp_pogo_keyboard,oplus_hbp_core,oplus_bsp_uff_fp_driver,oplus_wireless_pen,oplus_bsp_tri_key,oplus_bsp_tp_common,oplus_chg_v2,uarthub_drv,oplus24921_nt36532w_2800_2000_dual_dsi_vdo_144hz_csot,mediatek_drm
+mtk_sync               20480  2 mediatek_drm,mtk_mml
+cache_parity           24576  0 
+irq_dbg                20480  6 vcp,mali_kbase_mt6897_r44,adsp,ufs_mediatek_mod,ufs_mediatek_dbg,mtk_cmdq_drv_ext
+dbgtop_drm             20480  0 [permanent]
+mkp                    53248  0 
+monitor_hang           45056  2 mtk_heap_debug
+aee_hangdet            57344  0 
+aee_aed               102400  44 wlan_drv_gen4m_6897,conninfra,imgsensor,mtk_cam_isp7sp,mtk_ccu,vcp,snd_soc_mt6897_afe,snd_soc_mtk_common,snd_soc_audiodsp_common,scp,mali_kbase_mt6897_r44,apusys,apu_top,mtk_ssc,mtk_pmic_oc_debug,mtk_imgsys_cmdq,fhctl,last_bus,bus_parity,emi_slb,smpu,emi_mpu,adsp,mt6375_battery,rtc_mt6685,ufs_mediatek_dbg,aee_rs,mediatek_drm,mtk_mml,mdp_drv_mt6897,mtk_mminfra_debug,mtk_cmdq_drv_ext,iommu_debug,mmprofile,mtk_smi,mtk_dvfsrc_helper,spmi_mtk_pmif,clk_common,device_apc_common,cache_parity
+mrdump                 73728  21 mtk_heap_debug,mtk_ccu,vcp,mali_kbase_mt6897_r44,apusys,mtk_gpufreq_mt6897,bus_parity,dbg_error_flag,adsp,ufs_mediatek_dbg,mtk_mmc_dbg,blocktag,mediatek_drm,mmqos_common,mtk_mmdvfs_debug,spmi_mtk_pmif,log_store,cache_parity,mkp,monitor_hang,aee_hangdet
+bootprof               28672  2 usb_meta,isee_ffa

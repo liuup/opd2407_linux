@@ -1,0 +1,1 @@
+ls: /sys/kernel/debug/mali0: No such file or directory

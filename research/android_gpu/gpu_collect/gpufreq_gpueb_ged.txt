@@ -1,0 +1,470 @@
+##### /proc/gpufreqv2
+--- /proc/gpufreqv2/asensor_info
+Aging table index: 0, MOST_AGRRESIVE_AGING_TABLE_ID: 0
+efuse1(0x00000000): 0x00000000, efuse2(0x00000000): 0x00000000
+efuse3(0x00000000): 0x00000000, efuse4(0x00000000): 0x00000000
+a_t0_efuse1: 0, a_t0_efuse2: 0, a_t0_efuse3: 0, a_t0_efuse4: 0
+a_tn_sensor1: 0, a_tn_sensor2: 0, a_tn_sensor3: 0, a_tn_sensor4: 0
+a_diff1: 0, a_diff2: 0, a_diff3: 0, a_diff4: 0
+tj_max: 0, lvts5_0_y_temperature: 0, leakage_power: 0
+
+--- /proc/gpufreqv2/fix_custom_freq_volt
+[GPUFREQ-DEBUG] fix GPU F/V is disabled
+
+--- /proc/gpufreqv2/fix_target_opp_index
+[GPUFREQ-DEBUG] fix GPU OPP index is disabled
+
+--- /proc/gpufreqv2/gpu_signed_opp_table
+[00*] freq: 1400000, volt:  82500, vsram:  82500
+[01*] freq: 1383000, volt:  81875, vsram:  81875
+[02*] freq: 1367000, volt:  81250, vsram:  81250
+[03*] freq: 1351000, volt:  81250, vsram:  81250
+[04*] freq: 1335000, volt:  80625, vsram:  80625
+[05*] freq: 1319000, volt:  80000, vsram:  80000
+[06*] freq: 1303000, volt:  79375, vsram:  79375
+[07*] freq: 1287000, volt:  78750, vsram:  78750
+[08*] freq: 1271000, volt:  78750, vsram:  78750
+[09*] freq: 1255000, volt:  78125, vsram:  78125
+[10*] freq: 1238000, volt:  77500, vsram:  77500
+[11*] freq: 1222000, volt:  76875, vsram:  76875
+[12*] freq: 1206000, volt:  76875, vsram:  76875
+[13*] freq: 1190000, volt:  76250, vsram:  76250
+[14*] freq: 1174000, volt:  75625, vsram:  75625
+[15*] freq: 1158000, volt:  75000, vsram:  75000
+[16*] freq: 1142000, volt:  75000, vsram:  75000
+[17*] freq: 1126000, volt:  74375, vsram:  75000
+[18*] freq: 1110000, volt:  73750, vsram:  75000
+[19*] freq: 1093000, volt:  73125, vsram:  75000
+[20*] freq: 1077000, volt:  72500, vsram:  75000
+[21*] freq: 1061000, volt:  72500, vsram:  75000
+[22*] freq: 1045000, volt:  71875, vsram:  75000
+[23*] freq: 1029000, volt:  71250, vsram:  75000
+[24*] freq: 1013000, volt:  70625, vsram:  75000
+[25*] freq:  997000, volt:  70625, vsram:  75000
+[26*] freq:  981000, volt:  70000, vsram:  75000
+[27*] freq:  965000, volt:  69375, vsram:  75000
+[28*] freq:  948000, volt:  68750, vsram:  75000
+[29*] freq:  932000, volt:  68125, vsram:  75000
+[30*] freq:  916000, volt:  68125, vsram:  75000
+[31*] freq:  900000, volt:  67500, vsram:  75000
+[32*] freq:  884000, volt:  66875, vsram:  75000
+[33*] freq:  868000, volt:  66250, vsram:  75000
+[34*] freq:  852000, volt:  66250, vsram:  75000
+[35*] freq:  836000, volt:  65625, vsram:  75000
+[36*] freq:  820000, volt:  65000, vsram:  75000
+[37*] freq:  800000, volt:  64375, vsram:  75000
+[38*] freq:  780000, volt:  63750, vsram:  75000
+[39*] freq:  760000, volt:  63125, vsram:  75000
+[40*] freq:  740000, volt:  62500, vsram:  75000
+[41*] freq:  720000, volt:  61875, vsram:  75000
+[42*] freq:  701000, volt:  61250, vsram:  75000
+[43*] freq:  681000, volt:  60625, vsram:  75000
+[44*] freq:  661000, volt:  60000, vsram:  75000
+[45*] freq:  641000, volt:  60000, vsram:  75000
+[46*] freq:  621000, volt:  59375, vsram:  75000
+[47*] freq:  601000, volt:  58750, vsram:  75000
+[48*] freq:  582000, volt:  58125, vsram:  75000
+[49*] freq:  562000, volt:  57500, vsram:  75000
+[50*] freq:  542000, volt:  56875, vsram:  75000
+[51*] freq:  522000, volt:  56250, vsram:  75000
+[52*] freq:  502000, volt:  55625, vsram:  75000
+[53*] freq:  483000, volt:  55000, vsram:  75000
+[54*] freq:  463000, volt:  54375, vsram:  75000
+[55*] freq:  443000, volt:  53750, vsram:  75000
+[56*] freq:  423000, volt:  53125, vsram:  75000
+[57*] freq:  403000, volt:  52500, vsram:  75000
+[58*] freq:  383000, volt:  51875, vsram:  75000
+[59*] freq:  364000, volt:  51250, vsram:  75000
+[60*] freq:  344000, volt:  50625, vsram:  75000
+[61*] freq:  324000, volt:  50000, vsram:  75000
+[62*] freq:  304000, volt:  49375, vsram:  75000
+[63*] freq:  284000, volt:  48750, vsram:  75000
+[64*] freq:  265000, volt:  48125, vsram:  75000
+
+--- /proc/gpufreqv2/gpu_working_opp_table
+[00] freq: 1400000, volt:  82500, vsram:  82500
+[01] freq: 1383000, volt:  81875, vsram:  81875
+[02] freq: 1367000, volt:  81250, vsram:  81250
+[03] freq: 1351000, volt:  81250, vsram:  81250
+[04] freq: 1335000, volt:  80625, vsram:  80625
+[05] freq: 1319000, volt:  80000, vsram:  80000
+[06] freq: 1303000, volt:  79375, vsram:  79375
+[07] freq: 1287000, volt:  78750, vsram:  78750
+[08] freq: 1271000, volt:  78750, vsram:  78750
+[09] freq: 1255000, volt:  78125, vsram:  78125
+[10] freq: 1238000, volt:  77500, vsram:  77500
+[11] freq: 1222000, volt:  76875, vsram:  76875
+[12] freq: 1206000, volt:  76875, vsram:  76875
+[13] freq: 1190000, volt:  76250, vsram:  76250
+[14] freq: 1174000, volt:  75625, vsram:  75625
+[15] freq: 1158000, volt:  75000, vsram:  75000
+[16] freq: 1142000, volt:  75000, vsram:  75000
+[17] freq: 1126000, volt:  74375, vsram:  75000
+[18] freq: 1110000, volt:  73750, vsram:  75000
+[19] freq: 1093000, volt:  73125, vsram:  75000
+[20] freq: 1077000, volt:  72500, vsram:  75000
+[21] freq: 1061000, volt:  72500, vsram:  75000
+[22] freq: 1045000, volt:  71875, vsram:  75000
+[23] freq: 1029000, volt:  71250, vsram:  75000
+[24] freq: 1013000, volt:  70625, vsram:  75000
+[25] freq:  997000, volt:  70625, vsram:  75000
+[26] freq:  981000, volt:  70000, vsram:  75000
+[27] freq:  965000, volt:  69375, vsram:  75000
+[28] freq:  948000, volt:  68750, vsram:  75000
+[29] freq:  932000, volt:  68125, vsram:  75000
+[30] freq:  916000, volt:  68125, vsram:  75000
+[31] freq:  900000, volt:  67500, vsram:  75000
+[32] freq:  884000, volt:  66875, vsram:  75000
+[33] freq:  868000, volt:  66250, vsram:  75000
+[34] freq:  852000, volt:  66250, vsram:  75000
+[35] freq:  836000, volt:  65625, vsram:  75000
+[36] freq:  820000, volt:  65000, vsram:  75000
+[37] freq:  800000, volt:  64375, vsram:  75000
+[38] freq:  780000, volt:  63750, vsram:  75000
+[39] freq:  760000, volt:  63125, vsram:  75000
+[40] freq:  740000, volt:  62500, vsram:  75000
+[41] freq:  720000, volt:  61875, vsram:  75000
+[42] freq:  701000, volt:  61250, vsram:  75000
+[43] freq:  681000, volt:  60625, vsram:  75000
+[44] freq:  661000, volt:  60000, vsram:  75000
+[45] freq:  641000, volt:  60000, vsram:  75000
+[46] freq:  621000, volt:  59375, vsram:  75000
+[47] freq:  601000, volt:  58750, vsram:  75000
+[48] freq:  582000, volt:  58125, vsram:  75000
+[49] freq:  562000, volt:  57500, vsram:  75000
+[50] freq:  542000, volt:  56875, vsram:  75000
+[51] freq:  522000, volt:  56250, vsram:  75000
+[52] freq:  502000, volt:  55625, vsram:  75000
+[53] freq:  483000, volt:  55000, vsram:  75000
+[54] freq:  463000, volt:  54375, vsram:  75000
+[55] freq:  443000, volt:  53750, vsram:  75000
+[56] freq:  423000, volt:  53125, vsram:  75000
+[57] freq:  403000, volt:  52500, vsram:  75000
+[58] freq:  383000, volt:  51875, vsram:  75000
+[59] freq:  364000, volt:  51250, vsram:  75000
+[60] freq:  344000, volt:  50625, vsram:  75000
+[61] freq:  324000, volt:  50000, vsram:  75000
+[62] freq:  304000, volt:  49375, vsram:  75000
+[63] freq:  284000, volt:  48750, vsram:  75000
+[64] freq:  265000, volt:  48125, vsram:  75000
+
+--- /proc/gpufreqv2/gpufreq_status
+[GPUFREQ-DEBUG] Current Status of GPUFREQ
+[GPU   OPP]      Index: 64, Freq:  265000, Volt:  48125, Vsram:  75000
+[GPU   REALOPP]  FmeterFreq:       0, Con1Freq:       0, ReguVolt:      0, ReguVsram:      0
+[GPU   Segment]  SegmentID: 1, WorkingOPPNum: 65, SignedOPPNum: 69
+[PPM Ceiling]    LimitIndex: 48, Limiter: 12, Priority:  2
+[PPM Floor]      LimitIndex: 64, Limiter:  0, Priority:  9
+[Power State]    PowerCount: 0, Active: 0, CG: 0, MTCMOS: 0, BUCK: 0
+[Power State]    Timestamp: 47136085880, DVFSState: 0x0022
+[Power State]    PowerStatus: 0x00000001, ShaderPresent: 0x00130013
+[MFGSYS Config]  DualBuck: False, GPUEBSupport: On, StressTest: Off
+[MFGSYS Config]  AgingMargin: Off, AVSMargin: On, GPM1.0: On, GPM3.0: On
+[MFGSYS Config]  Temperature: -274'C, GPUTemperComp: 0/0, STACKTemperComp: 0/0
+[MFGSYS Config]  DBGVer: 0x20250326, PTPVer: 0x0002, SBVer: 0x0000
+[PTP3 Config]    PTP3: On, DVFSMode: LEGACY, ImaxProt: Off, HBVCFreq: Off, HBVCVolt: Off
+[PTP3 Config]    BRCAST: SW, DELSEL: SW, PreOC: Off
+[PTP3 Config]    FLL: Off, ATMC: Off, Vmeter: Off, Tmeter: Off, CPmeter: Off, CTT: Off
+[PTP3 Config]    InFreq: 0/0, OutFreq: 0/0, CC: 0/0, FC: 0/0
+
+--- /proc/gpufreqv2/limit_table
+[id]          [name]  [priority]  [ceiling]  [floor]  [c_enable]  [f_enable]
+   0         SEGMENT           9          0       64           1           1
+   1           DEBUG           8         -1       -1           1           1
+   2         GPM_3.0           7          0       -1           1           1
+   3      PEAK_POWER           7         -1       -1           1           1
+   4      THERMAL_AP           6         -1       -1           1           1
+   5      THERMAL_EB           6         -1       -1           1           1
+   6          SRAMRC           5         -1       -1           1           1
+   7         BATT_OC           4         -1       -1           1           1
+   8    BATT_PERCENT           4         -1       -1           1           1
+   9        LOW_BATT           4         -1       -1           1           1
+  10             PBM           4         -1       -1           1           1
+  11        APIBOOST           3         -1       64           1           1
+  12           FPSGO           2         48       64           1           1
+
+--- /proc/gpufreqv2/mfgsys_config
+[AGING]  AgingSensor: Off, AgingLoad: Off, AgingMargin: Off
+[AVS]    AVS: On, AVSMargin: On
+[GPM]    GPM1.0: On, GPM3.0: On
+[TEMPER] TemperComp: On, HTTemperComp: Off
+[IPS]    IPS: Off, Vmin: 0 (0x0)
+[IPS]    AutoKResult: Fail (Trim: 0x0, 0x0, 0x0)
+[Misc]   StressTest: Disable, TestMode: Off
+
+[##*] [TOP Vaging] [##*] [TOP Vavs] [##*] [STK Vaging] [##*] [STK Vavs]
+[00*]            0 [00*]      88125 [00*]            0 [00*]          0
+[68*]            0 [68*]      48125 [00*]            0 [00*]          0
+[00*]            0 [00*]          0 [00*]            0 [00*]          0
+[00*]            0 [00*]          0 [00*]            0 [00*]          0
+[00*]            0 [00*]          0 [00*]            0 [00*]          0
+[00*]            0 [00*]          0 [00*]            0 [00*]          0
+[00*]            0 [00*]          0 [00*]            0 [00*]          0
+[00*]            0 [00*]          0 [00*]            0 [00*]          0
+[00*]            0 [00*]          0 [00*]            0 [00*]          0
+[00*]            0 [00*]          0 [00*]            0 [00*]          0
+
+[Temper] [Ceiling] [I_STACK] [I_SRAM] [P_STACK]
+[    25]         0     11990        0         0
+[    30]         0     12020        0         0
+[    35]         0     12049        0         0
+[    40]         0     12078        0         0
+[    45]         0     12110        0         0
+[    50]         0     12146        0         0
+[    55]         0     12188        0         0
+[    60]         0     12237        0         0
+[    65]         0     12390        0         0
+[    70]         0     12475        0         0
+[    75]         0     12576        0         0
+[    80]         0     12695        0         0
+[    85]         0     12833        0         0
+[    90]         0     12994        0         0
+[    95]         0     13180        0         0
+[   100]         0     13391        0         0
+[   105]         0     13631        0         0
+[     0]         0         0        0         0
+[     0]         0         0        0         0
+[     0]         0         0        0         0
+
+--- /proc/gpufreqv2/mfgsys_power_control
+[GPUFREQ-DEBUG] MFGSYS is DBG_POWER_OFF
+
+##### /proc/gpueb
+--- /proc/gpueb/force_trigger_wdt
+[GPUEB-DEBUG] Force trigger GPUEB WDT
+
+--- /proc/gpueb/gpueb_dram_user_status
+@gpueb_dram_user_status_proc_show: GPUEB_DRAM_RES_STA_GPR: 0x00000000
+GPU_PWR_ON:0 GPUFREQ:0 GPUMPU:0 GPUEB_MET:0 LOGGER:0 PLATSERV:0 REMAP_TEST:0 
+
+--- /proc/gpueb/gpueb_status
+[GPUEB-DEBUG] Current Status of GPUEB
+@gpueb_status_proc_show: GPUEB_INTC_IRQ_EN (0x13c60300): 0x001a0801
+@gpueb_status_proc_show: GPUEB_INTC_IRQ_STA (0x13c60338): 0x00000000
+@gpueb_status_proc_show: GPUEB_INTC_IRQ_RAW_STA (0x13c6033c): 0x00010020
+@gpueb_status_proc_show: GPUEB_INTC_IRQ_GRP2_STA (0x13c60348): 0x00000000
+@gpueb_status_proc_show: GPUEB_CFGREG_AXI_CFG (0x13c6060c): 0x000000f0
+@gpueb_status_proc_show: GPUEB_CFGREG_AXI_STA (0x13c60610): 0x00000000
+@gpueb_status_proc_show: GPUEB_CFGREG_WDT_CON (0x13c60618): 0x800f0000
+@gpueb_status_proc_show: GPUEB_CFGREG_WDT_KICK (0x13c6061c): 0x000eaf70
+@gpueb_status_proc_show: GPUEB_CFGREG_MDSP_CFG (0x13c60634): 0x00000030
+@gpueb_status_proc_show: GPUEB_CFGREG_AXI_BIST_CON_DEBUG (0x13c607d0): 0x00000044
+@gpueb_status_proc_show: GPUEB_CFGREG_DBG_APB_PC (0x13c6071c): 0x000146b2
+@gpueb_status_proc_show: GPUEB_CFGREG_DBG_APB_LR (0x13c60720): 0x000089c4
+@gpueb_status_proc_show: GPUEB_CFGREG_DBG_APB_SP (0x13c60724): 0x00027d90
+@gpueb_status_proc_show: LOW_POWER_FOOTPRINT_GPR: 0xff110002
+@gpueb_status_proc_show: GPUFREQ_FOOTPRINT_GPR: 0x40380025
+@gpueb_status_proc_show: GPUEB_MBOX_IPI_GPUEB (0x13c62000): 0x00000000
+@gpueb_status_proc_show: GPUEB_MBOX_SW_INT_STA (0x13c62078): 0x00000000
+
+##### /sys/kernel/ged/hal
+--- /sys/kernel/ged/hal/apo_force_hint
+[APO-Force-Hint]: 2
+[Help]:
+0: APO_NORMAL_HINT, 1: APO_LP_HINT, Others: No Operation (APO_INVALID_HINT)
+
+--- /sys/kernel/ged/hal/apo_lp_threshold_us
+[APO-LP-Threshold]: 4000 us
+
+--- /sys/kernel/ged/hal/apo_status
+[APO]: 0, [Predict-APO]: 0
+[Dur]: 0, [Predict-Dur]: 0
+[APO-Hint]: 0
+
+--- /sys/kernel/ged/hal/apo_threshold_us
+[APO-Threshold]: 2000 us
+
+--- /sys/kernel/ged/hal/apo_wakeup_us
+[APO-Wakeup]: 3000 us
+
+--- /sys/kernel/ged/hal/current_freqency
+64 265000
+
+--- /sys/kernel/ged/hal/custom_boost_gpu_freq
+64
+
+--- /sys/kernel/ged/hal/custom_upbound_gpu_freq
+48
+
+--- /sys/kernel/ged/hal/dcs_adjust_fr_cnt
+0
+
+--- /sys/kernel/ged/hal/dcs_adjust_non_dcs_th
+0
+
+--- /sys/kernel/ged/hal/dcs_adjust_ratio_th
+0
+
+--- /sys/kernel/ged/hal/dcs_adjust_support
+0
+
+--- /sys/kernel/ged/hal/dcs_mode
+DCS Policy is disabled
+====================================
+Enable DCS with user-defined mode with min Available Freq Code:
+====================================
+Please echo [the min Code you want] for enable
+(Echo 0 for disable)
+
+--- /sys/kernel/ged/hal/dcs_stress
+0
+
+--- /sys/kernel/ged/hal/dvfs_async_ratio
+dvfs_async test, force stack opp(-1), force top opp(-1), enable log(0), enable async(0)
+
+--- /sys/kernel/ged/hal/dvfs_loading_mode
+5
+
+--- /sys/kernel/ged/hal/dvfs_margin_value
+530
+
+--- /sys/kernel/ged/hal/dvfs_workload_mode
+5
+
+--- /sys/kernel/ged/hal/early_force_fallback_policy
+early_force_fallback_policy is enabled
+
+--- /sys/kernel/ged/hal/fallback_frequency_adjust
+1
+
+--- /sys/kernel/ged/hal/fallback_interval
+1
+
+--- /sys/kernel/ged/hal/fallback_timing
+210
+
+--- /sys/kernel/ged/hal/fallback_window_size
+1
+
+--- /sys/kernel/ged/hal/force_loading_base
+force_loading_base is disabled
+
+--- /sys/kernel/ged/hal/frame_base_optimize
+0
+
+--- /sys/kernel/ged/hal/fw_idle
+FW idle policy is enable
+Policy mode : 0
+
+--- /sys/kernel/ged/hal/ged_fallback_tuning
+ged_fallback_tuning: 50
+
+--- /sys/kernel/ged/hal/ged_kpi
+56,17557979,1624048,0,13260,0,679
+
+--- /sys/kernel/ged/hal/ged_log_level
+GED log level: 0
+
+--- /sys/kernel/ged/hal/gpu_boost_level
+-1
+
+--- /sys/kernel/ged/hal/gpu_power_state
+last_ts:1797325764294 off: 30507 idle: 0 on: 12038
+
+--- /sys/kernel/ged/hal/gpu_slc_policy
+GPU SLC sysFS not supports
+
+--- /sys/kernel/ged/hal/gpu_sum_loading
+855763561 32760000
+
+--- /sys/kernel/ged/hal/gpu_utilization
+96 0 4
+
+--- /sys/kernel/ged/hal/loading_base_dvfs_step
+103
+
+--- /sys/kernel/ged/hal/loading_stride_size
+2
+
+--- /sys/kernel/ged/hal/loading_window_size
+8
+
+--- /sys/kernel/ged/hal/oplus_frequency_limit
+Task name:  TP:1110_1
+Task pid: 3702
+Limit Freq: 48
+
+--- /sys/kernel/ged/hal/opp_logs
+Last TS: 1797325764292
+GPU Freq(MHz)  Time(ms)
+ 1400    35
+ 1383    2
+ 1367    2
+ 1351    8
+ 1335    6
+ 1319    7
+ 1303    5
+ 1287    13
+ 1271    14
+ 1255    20
+ 1238    16
+ 1222    7
+ 1206    15
+ 1190    9
+ 1174    25
+ 1158    8
+ 1142    11
+ 1126    15
+ 1110    6
+ 1093    17
+ 1077    7
+ 1061    10
+ 1045    1
+ 1029    5
+ 1013    3
+  997    2
+  981    3
+  965    0
+  948    3
+  932    2
+  916    0
+  900    2
+  884    0
+  868    0
+  852    0
+  836    8
+  820    0
+  800    3
+  780    0
+  760    1
+  740    2
+  720    2
+  701    8
+  681    3
+  661    11
+  641    10
+  621    18
+  601    23
+  582    6
+  562    35
+  542    42
+  522    66
+  502    104
+  483    72
+  463    122
+  443    100
+  423    116
+  403    200
+  383    123
+  364    374
+  344    166
+  324    386
+  304    345
+  284    309
+* 265    4072
+
+--- /sys/kernel/ged/hal/pre_fence_chk
+1
+
+--- /sys/kernel/ged/hal/previous_freqency
+63 284000
+
+--- /sys/kernel/ged/hal/reduce_mips_dvfs
+dvfs recude-mips, eb_policy(1), dts support(0)
+
+--- /sys/kernel/ged/hal/timer_base_dvfs_margin
+30
+
+--- /sys/kernel/ged/hal/total_gpu_freq_level_count
+65
+

@@ -1,0 +1,6 @@
+
+crw-rw-rw- 1 system graphics 10, 104 2026-12-15 04:08 /dev/mali0
+
+/dev/dri:
+total 0
+crw-rw---- 1 system system 226,   0 2026-12-15 04:08 card0

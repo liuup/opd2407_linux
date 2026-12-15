@@ -1,0 +1,166 @@
+== mali_kbase_mt6897_r44 (/vendor_dlkm/lib/modules/mali_kbase_mt6897_r44.ko)
+filename:       /vendor_dlkm/lib/modules/mali_kbase_mt6897_r44.ko
+license:        GPL
+alias:          of:N*T*Carm,mali-valhall
+alias:          of:N*T*Carm,mali-valhallC*
+srcversion:     F06D4F1B7D9023902907A32
+depends:        aee_aed,mtk_gpufreq_wrapper,ged,mtk_gpu_hal,tinysys-scmi,oplus_bsp_mm_osvelte,mrdump,emi,mtk_sec_heap,tmem_ffa,irq-dbg
+name:           '%s' entries=0x%p size=%u is_circular=%d rmem_virt=0x%p rmem_size=%zu fallback=%d
+name:           mali_kbase_mt6897_r44
+vermagic:       6.1.128-android14-11-o-g024c24b34f5e SMP preempt mod_unload modversions aarch64
+parm:           override_l2_size:Override L2 size config for testing
+parm:           override_l2_hash:Override L2 hash config for testing
+parm:           l2_hash_values:Override L2 hash values config for testing
+parm:           config_system_coherency:System Coherency
+parm:           corestack_driver_control:Let the driver power on/off the GPU core stack independently without involving the Power Domain Controller. This should only be enabled on platforms for which integration of the PDC to the Mali GPU is known to be problematic.
+parm:           fw_name:firmware image
+parm:           csf_firmware_boot_timeout_ms:Maximum time to wait for firmware to boot.
+parmtype:       override_l2_size:byte
+parmtype:       override_l2_hash:byte
+parmtype:       l2_hash_values:array of uint
+parmtype:       config_system_coherency:uint
+parmtype:       corestack_driver_control:bool
+parmtype:       fw_name:string
+parmtype:       csf_firmware_boot_timeout_ms:uint
+-- parameters:
+config_system_coherency = 0
+corestack_driver_control = N
+csf_firmware_boot_timeout_ms = 250
+fw_name = mali_csffw.bin
+kbase_unprivileged_global_profiling = 0
+== mali_mgm_mt6897_r44 (/vendor_dlkm/lib/modules/mali_mgm_mt6897_r44.ko)
+filename:       /vendor_dlkm/lib/modules/mali_mgm_mt6897_r44.ko
+license:        GPL
+author:         ARM Ltd.
+alias:          of:N*T*Carm,physical-memory-group-manager
+alias:          of:N*T*Carm,physical-memory-group-managerC*
+srcversion:     04E00BE5176E1282B6F63CF
+depends:        emi
+name:           mali_mgm_mt6897_r44
+vermagic:       6.1.128-android14-11-o-g024c24b34f5e SMP preempt mod_unload modversions aarch64
+-- parameters:
+== mali_prot_alloc_mt6897_r44 (/vendor_dlkm/lib/modules/mali_prot_alloc_mt6897_r44.ko)
+filename:       /vendor_dlkm/lib/modules/mali_prot_alloc_mt6897_r44.ko
+license:        GPL
+author:         ARM Ltd.
+alias:          of:N*T*Carm,protected-memory-allocator
+alias:          of:N*T*Carm,protected-memory-allocatorC*
+srcversion:     C72AFDC31F88CEA57063F0F
+depends:        
+name:           mali_prot_alloc_mt6897_r44
+vermagic:       6.1.128-android14-11-o-g024c24b34f5e SMP preempt mod_unload modversions aarch64
+-- parameters:
+== mali_dmabuf_test_mt6897_r44 (/vendor_dlkm/lib/modules/mali_dmabuf_test_mt6897_r44.ko)
+filename:       /vendor_dlkm/lib/modules/mali_dmabuf_test_mt6897_r44.ko
+license:        GPL
+depends:        
+name:           mali_dmabuf_test_mt6897_r44
+vermagic:       6.1.128-android14-11-o-g024c24b34f5e SMP preempt mod_unload modversions aarch64
+-- parameters:
+== gpueb (/vendor_dlkm/lib/modules/gpueb.ko)
+filename:       /vendor_dlkm/lib/modules/gpueb.ko
+license:        GPL
+description:    MediaTek GPUEB-PLAT driver
+alias:          of:N*T*Cmediatek,gpueb
+alias:          of:N*T*Cmediatek,gpuebC*
+depends:        mtk_tinysys_ipi,mtk-mbox
+name:           gpueb
+vermagic:       6.1.128-android14-11-o-g024c24b34f5e SMP preempt mod_unload modversions aarch64
+-- parameters:
+== mtk_gpufreq_mt6897 (/vendor_dlkm/lib/modules/mtk_gpufreq_mt6897.ko)
+filename:       /vendor_dlkm/lib/modules/mtk_gpufreq_mt6897.ko
+license:        GPL
+description:    MediaTek GPU-DVFS platform driver
+alias:          of:N*T*Cmediatek,gpufreq
+alias:          of:N*T*Cmediatek,gpufreqC*
+depends:        mtk_gpufreq_wrapper,mrdump,gpueb,mtk_gpu_hal
+name:           mtk_gpufreq_mt6897
+vermagic:       6.1.128-android14-11-o-g024c24b34f5e SMP preempt mod_unload modversions aarch64
+-- parameters:
+== mtk_gpufreq_wrapper (/vendor_dlkm/lib/modules/mtk_gpufreq_wrapper.ko)
+filename:       /vendor_dlkm/lib/modules/mtk_gpufreq_wrapper.ko
+license:        GPL
+description:    MediaTek GPU-DVFS wrapper driver
+alias:          of:N*T*Cmediatek,gpufreq_wrapper
+alias:          of:N*T*Cmediatek,gpufreq_wrapperC*
+depends:        gpueb,mtk_tinysys_ipi,mtk_gpu_hal,mtk_pbm,device-apc-common
+name:           mtk_gpufreq_wrapper
+vermagic:       6.1.128-android14-11-o-g024c24b34f5e SMP preempt mod_unload modversions aarch64
+-- parameters:
+== ged (/vendor_dlkm/lib/modules/ged.ko)
+filename:       /vendor_dlkm/lib/modules/ged.ko
+license:        GPL
+author:         MediaTek Inc.
+description:    MediaTek GED Driver
+alias:          of:N*T*Cmediatek,ged
+alias:          of:N*T*Cmediatek,gedC*
+depends:        mtk_gpufreq_wrapper,mtk_gpu_hal,system_heap,mediatek-drm,gpueb,mtk_tinysys_ipi,sspm_v3,mtk_gpu_qos
+name:           ged
+vermagic:       6.1.128-android14-11-o-g024c24b34f5e SMP preempt mod_unload modversions aarch64
+parmtype:       ged_boost_enable:uint
+parmtype:       ged_force_mdp_enable:int
+parmtype:       ged_smart_boost:uint
+parmtype:       ged_monitor_3D_fence_debug:uint
+parmtype:       ged_monitor_3D_fence_disable:uint
+parmtype:       ged_monitor_3D_fence_systrace:uint
+parmtype:       gpu_loading:uint
+parmtype:       gpu_block:uint
+parmtype:       gpu_idle:uint
+parmtype:       gpu_dvfs_enable:uint
+parmtype:       boost_gpu_enable:uint
+parmtype:       gpu_debug_enable:uint
+parmtype:       gpu_bottom_freq:uint
+parmtype:       gpu_cust_boost_freq:uint
+parmtype:       gpu_cust_upbound_freq:uint
+parmtype:       g_gpu_timer_based_emu:uint
+parmtype:       gpu_opp_logs_enable:uint
+parmtype:       is_GED_KPI_enabled:uint
+-- parameters:
+boost_gpu_enable = 0
+g_gpu_timer_based_emu = 0
+ged_boost_enable = 1
+ged_force_mdp_enable = 0
+ged_log_perf_trace_enable = 0
+ged_monitor_3D_fence_debug = 0
+ged_monitor_3D_fence_disable = 0
+ged_monitor_3D_fence_systrace = 0
+ged_smart_boost = 0
+gpu_block = 0
+gpu_bottom_freq = 265000
+gpu_cust_boost_freq = 265000
+gpu_cust_upbound_freq = 582000
+gpu_debug_enable = 0
+gpu_dvfs_enable = 1
+gpu_idle = 4
+gpu_loading = 96
+gpu_opp_logs_enable = 1
+is_GED_KPI_enabled = 1
+== mtk_gpu_hal (/vendor_dlkm/lib/modules/mtk_gpu_hal.ko)
+filename:       /vendor_dlkm/lib/modules/mtk_gpu_hal.ko
+license:        GPL
+author:         MediaTek Inc.
+description:    MediaTek GPU HAL
+depends:        
+name:           mtk_gpu_hal
+vermagic:       6.1.128-android14-11-o-g024c24b34f5e SMP preempt mod_unload modversions aarch64
+-- parameters:
+== mtk_gpu_qos (/vendor_dlkm/lib/modules/mtk_gpu_qos.ko)
+filename:       /vendor_dlkm/lib/modules/mtk_gpu_qos.ko
+license:        GPL
+author:         MediaTek Inc.
+description:    MediaTek GPU QOS
+depends:        mtk_gpu_hal,mtk_gpufreq_wrapper,mtk_qos
+name:           mtk_gpu_qos
+vermagic:       6.1.128-android14-11-o-g024c24b34f5e SMP preempt mod_unload modversions aarch64
+-- parameters:
+== mtk_gpu_power_throttling (/vendor_dlkm/lib/modules/mtk_gpu_power_throttling.ko)
+filename:       /vendor_dlkm/lib/modules/mtk_gpu_power_throttling.ko
+license:        GPL
+author:         Victor Lin
+description:    MTK gpu power throttling driver
+alias:          of:N*T*Cmediatek,gpu-power-throttling
+alias:          of:N*T*Cmediatek,gpu-power-throttlingC*
+depends:        mtk_low_battery_throttling,mtk_battery_oc_throttling,mtk_bp_thl,mtk_gpufreq_wrapper
+name:           mtk_gpu_power_throttling
+vermagic:       6.1.128-android14-11-o-g024c24b34f5e SMP preempt mod_unload modversions aarch64
+-- parameters:

@@ -1,0 +1,49 @@
+/sys/class/misc/mali0/device:
+total 0
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 core_mask
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 csg_scheduling_period
+drwxr-xr-x 3 root   root      0 2026-12-15 04:09 devfreq
+lrwxrwxrwx 1 root   root      0 2026-12-15 04:09 driver -> ../../../../bus/platform/drivers/mali
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 driver_override
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 dvfs_period
+drwxr-xr-x 7 root   root      0 2026-12-15 04:09 firmware_config
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 fw_timeout
+-r--r--r-- 1 root   root   4096 2026-12-15 04:09 gpuinfo
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 idle_hysteresis_time
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 idle_hysteresis_time_ns
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 lp_mem_pool_max_size
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 lp_mem_pool_size
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 mcu_shader_pwroff_timeout
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 mcu_shader_pwroff_timeout_ns
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 mem_pool_max_size
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 mem_pool_size
+drwxr-xr-x 2 root   root      0 2026-12-15 04:09 mempool
+drwxr-xr-x 3 root   root      0 2026-12-15 04:09 misc
+-r--r--r-- 1 root   root   4096 2026-12-15 04:09 modalias
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 mtk_fwlog_enable_mask
+lrwxrwxrwx 1 root   root      0 2026-12-15 04:09 of_node -> ../../../../firmware/devicetree/base/soc/mali@13000000
+-rw-rw---- 1 system system 4096 2026-12-15 04:08 pm_poweroff
+drwxr-xr-x 2 root   root      0 2026-12-15 04:09 power
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 power_policy
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 progress_timeout
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 reset_timeout
+drwxr-xr-x 2 root   root      0 2026-12-15 04:09 scheduling
+lrwxrwxrwx 1 root   root      0 2026-12-15 04:09 subsystem -> ../../../../bus/platform
+lrwxrwxrwx 1 root   root      0 2026-12-15 04:09 supplier:platform:soc:ged -> ../../../virtual/devlink/platform:soc:ged--platform:13000000.mali
+-rw-r--r-- 1 root   root   4096 2026-12-15 04:09 uevent
+
+/sys/class/misc/mali0/device/devfreq/13000000.mali:
+total 0
+-r--r--r-- 1 root root 4096 2026-12-15 04:09 available_frequencies
+-r--r--r-- 1 root root 4096 2026-12-15 04:09 available_governors
+-r--r--r-- 1 root root 4096 2026-12-15 04:09 cur_freq
+lrwxrwxrwx 1 root root    0 2026-12-15 04:09 device -> ../../../13000000.mali
+-rw-r--r-- 1 root root 4096 2026-12-15 04:09 governor
+-rw-r--r-- 1 root root 4096 2026-12-15 04:09 max_freq
+-rw-r--r-- 1 root root 4096 2026-12-15 04:09 min_freq
+-r--r--r-- 1 root root 4096 2026-12-15 04:09 name
+drwxr-xr-x 2 root root    0 2026-12-15 04:09 power
+lrwxrwxrwx 1 root root    0 2026-12-15 04:09 subsystem -> ../../../../../../class/devfreq
+-r--r--r-- 1 root root 4096 2026-12-15 04:09 target_freq
+-rw-r--r-- 1 root root 4096 2026-12-15 04:09 trans_stat
+-rw-r--r-- 1 root root 4096 2026-12-15 04:09 uevent

@@ -1,0 +1,73 @@
+device: /sys/devices/platform/soc/13000000.mali
+--- core_mask
+Current debug core mask : 0x130013
+Current desired core mask : 0x130013
+Current in use core mask : 0x130013
+Available core mask : 0x130013
+
+--- csg_scheduling_period
+100
+
+--- driver_override
+(null)
+
+--- dvfs_period
+100
+
+--- fw_timeout
+1000
+
+--- gpuinfo
+Mali-G615 6 cores r1p3 0xB8A3
+
+--- idle_hysteresis_time
+5000
+
+--- idle_hysteresis_time_ns
+5000000
+
+--- lp_mem_pool_max_size
+32 32 32 32 32 32 32 32 32 32 32 32 32 32 32 32
+
+--- lp_mem_pool_size
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+--- mcu_shader_pwroff_timeout
+800
+
+--- mcu_shader_pwroff_timeout_ns
+800000
+
+--- mem_pool_max_size
+16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384
+
+--- mem_pool_size
+39 0 0 0 0 0 370 0 0 0 0 0 0 0 0 0
+
+--- modalias
+of:NmaliT(null)Cmediatek,maliCarm,mali-valhall
+
+--- mtk_fwlog_enable_mask
+0x0000000000000000
+
+--- pm_poweroff
+400000 2 0
+
+--- power_policy
+[coarse_demand] always_on 
+
+--- progress_timeout
+2621440000
+
+--- reset_timeout
+3000
+
+--- uevent
+DRIVER=mali
+OF_NAME=mali
+OF_FULLNAME=/soc/mali@13000000
+OF_COMPATIBLE_0=mediatek,mali
+OF_COMPATIBLE_1=arm,mali-valhall
+OF_COMPATIBLE_N=2
+MODALIAS=of:NmaliT(null)Cmediatek,maliCarm,mali-valhall
+

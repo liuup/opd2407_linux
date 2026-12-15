@@ -1,0 +1,4 @@
+/vendor/lib64/egl:
+lrw-r--r-- 1 root root       22 2025-10-09 04:48 libGLES_mali.so -> mt6897/libGLES_mali.so
+-rw-r--r-- 1 root root  2156592 2025-10-09 04:48 libGLES_meow.so
+lrw-r--r-- 1 root root       21 2025-10-09 04:48 vulkan.mali.so -> mt6897/vulkan.mali.so

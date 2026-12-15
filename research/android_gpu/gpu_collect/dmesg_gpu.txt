@@ -1,0 +1,229 @@
+[    0.757290] pd-mfg1 add to notifier
+[    0.757298] pd-mfg2 add to notifier
+[    0.757303] pd-mfg3 add to notifier
+[    0.757308] pd-mfg4 add to notifier
+[    0.757312] pd-mfg6 add to notifier
+[    0.757316] pd-mfg7 add to notifier
+[    0.757320] pd-mfg9 add to notifier
+[    0.757325] pd-mfg10 add to notifier
+[    0.757331] pd-mfg11 add to notifier
+[    0.757335] pd-mfg12 add to notifier
+[    0.757341] pd-mfg13 add to notifier
+[    0.757350] pd-mfg14 add to notifier
+[    1.009787] [DISP]MTK_DRM_OPT_GPU_CACHE 0
+[    1.660441] [INFO]: OPLUS_CHG[CHG_WIRED]([oplus_wired_current_set][573]): vbus_changed=false, icl_changed=true
+[    1.860839] dbg-error-flag dbg-error-flag: get mfg-to-soc-dfd-event-mask(mask = 0x2000)
+[    1.860842] dbg-error-flag dbg-error-flag: get mfg-to-emi-slv-parity-mask(mask = 0x8000)
+[    1.878866] [INFO]: OPLUS_CHG[CHG_WIRED]([oplus_wired_current_set][573]): vbus_changed=false, icl_changed=false
+[    2.335328] [INFO]: OPLUS_CHG[MTK6895]([mtk_charger_external_power_changed][4070]): mtk_charger_external_power_changed event, name:mtk-master-charger online:2 type:1 vbus:5150
+[    2.450716] [INFO]: OPLUS_CHG[CHG_WIRED]([oplus_wired_current_set][573]): vbus_changed=false, icl_changed=true
+[    2.450781] [INFO]: OPLUS_CHG[CHG_WIRED]([oplus_wired_current_set][573]): vbus_changed=false, icl_changed=false
+[    2.466866] init: Overriding previous property 'ro.product.ab_ota_partitions':'apusys,audio_dsp,boot,ccu,cdt_engineering,connsys_bt,connsys_gnss,connsys_wifi,dpm,dtbo,gpueb,gz,init_boot,lk,logo,mcupm,mvpu_algo,my_bigball,my_carrier,my_company,my_engineering,my_heytap,my_manifest,my_preload,my_product,my_region,my_stock,odm,odm_dlkm,pi_img,preloader_raw,product,scp,spmfw,sspm,system,system_dlkm,system_ext,tee,vbmeta,vbmeta_system,vbmeta_vendor,vcp,vendor,vendor_boot,vendor_dlkm' with new value 'boot,product,system,system_ext,vendor'
+[    2.468502] init: Overriding previous 'ro.' property 'ro.product.ab_ota_partitions':'boot,product,system,system_ext,vendor' with new value 'apusys,audio_dsp,boot,ccu,cdt_engineering,connsys_bt,connsys_gnss,connsys_wifi,dpm,dtbo,gpueb,gz,init_boot,lk,logo,mcupm,mvpu_algo,my_bigball,my_carrier,my_company,my_engineering,my_heytap,my_manifest,my_preload,my_product,my_region,my_stock,odm,odm_dlkm,pi_img,preloader_raw,product,scp,spmfw,sspm,system,system_dlkm,system_ext,tee,vbmeta,vbmeta_system,vbmeta_vendor,vcp,vendor,vendor_boot,vendor_dlkm'
+[    2.540900] init: Parsing file /system/etc/init/gpuservice.rc...
+[    2.542389] init: Parsing file /system/etc/init/storaged.rc...
+[    2.552988] init: Parsing file /vendor/etc/init/fuelgauged_init.rc...
+[    2.553006] init: Parsing file /vendor/etc/init/fuelgauged_nvram_init.rc...
+[    2.553051] init: Parsing file /vendor/etc/init/gpuserv-default.rc...
+[    3.441318] [GPU/EB] @__mt_gpueb_init: start to initialize gpueb driver
+[    3.441451] [GPU/EB] @__mt_gpueb_pdrv_probe: GPUEB driver probe start
+[    3.441585] [GPU/EB] @gpueb_ipi_table_init: send-name-table[0] = IPI_ID_FAST_DVFS_EVENT
+[    3.441587] [GPU/EB] @gpueb_ipi_table_init: send-name-table[1] = IPI_ID_GPUFREQ
+[    3.441589] [GPU/EB] @gpueb_ipi_table_init: send-name-table[2] = IPI_ID_SLEEP
+[    3.441591] [GPU/EB] @gpueb_ipi_table_init: send-name-table[3] = IPI_ID_TIMER
+[    3.441592] [GPU/EB] @gpueb_ipi_table_init: send-name-table[4] = IPI_ID_FHCTL
+[    3.441593] [GPU/EB] @gpueb_ipi_table_init: send-name-table[5] = IPI_ID_CCF
+[    3.441595] [GPU/EB] @gpueb_ipi_table_init: send-name-table[6] = IPI_ID_GPUMPU
+[    3.441596] [GPU/EB] @gpueb_ipi_table_init: send-name-table[7] = IPI_ID_FAST_DVFS
+[    3.441597] [GPU/EB] @gpueb_ipi_table_init: send-name-table[8] = CH_IPIR_C_MET
+[    3.441599] [GPU/EB] @gpueb_ipi_table_init: send-name-table[9] = CH_IPIS_C_MET
+[    3.441600] [GPU/EB] @gpueb_ipi_table_init: send-name-table[10] = IPI_ID_BRISKET
+[    3.441602] [GPU/EB] @gpueb_ipi_table_init: recv-name-table[0] = IPI_ID_FAST_DVFS_EVENT
+[    3.441603] [GPU/EB] @gpueb_ipi_table_init: recv-name-table[1] = IPI_ID_GPUFREQ
+[    3.441605] [GPU/EB] @gpueb_ipi_table_init: recv-name-table[2] = IPI_ID_SLEEP
+[    3.441606] [GPU/EB] @gpueb_ipi_table_init: recv-name-table[3] = IPI_ID_TIMER
+[    3.441607] [GPU/EB] @gpueb_ipi_table_init: recv-name-table[4] = IPI_ID_FHCTL
+[    3.441608] [GPU/EB] @gpueb_ipi_table_init: recv-name-table[5] = IPI_ID_CCF
+[    3.441610] [GPU/EB] @gpueb_ipi_table_init: recv-name-table[6] = IPI_ID_GPUMPU
+[    3.441611] [GPU/EB] @gpueb_ipi_table_init: recv-name-table[7] = IPI_ID_FAST_DVFS
+[    3.441612] [GPU/EB] @gpueb_ipi_table_init: recv-name-table[8] = CH_IPIR_C_MET
+[    3.441613] [GPU/EB] @gpueb_ipi_table_init: recv-name-table[9] = CH_IPIS_C_MET
+[    3.441614] [GPU/EB] @gpueb_ipi_table_init: recv-name-table[10] = IPI_ID_BRISKET
+[    3.441623] [GPU/EB] @gpueb_ipi_init: mbox probe start
+[    3.441634] gpueb 13c00000.gpueb: invalid resource
+[    3.441708] gpueb_ipidev (with 11 IPI) has registered.
+[    3.441710] [GPU/EB] @gpueb_ipi_init: mbox probe done
+[    3.441714] [GPU/EB] @gpueb_reserved_mem_init: base_phys = 0x7fe70000, size = 0x180000
+[    3.441716] [GPU/EB] @gpueb_reserved_mem_init: gpueb_reserve_mblock_ary_name[0] = MEM_ID_GPUFREQ
+[    3.441718] [GPU/EB] @gpueb_reserved_mem_init: gpueb_reserve_mblock_ary_name[1] = MEM_ID_LOG
+[    3.441721] [GPU/EB] @gpueb_reserved_mem_init: Reserved block <0  16384>
+[    3.441722] [GPU/EB] @gpueb_reserved_mem_init: Reserved block <1  1572864>
+[    3.441737] [GPU/EB] @gpueb_reserved_mem_init: Reserved phy_base = 0x7fe70000, len:0x180000, Reserved virt_base = 0xffffffc011800000
+[    3.441739] [GPU/EB] @gpueb_reserved_mem_init: Reserved block[0] phys:0x7fe70000, virt:0xffffffc011800000, len:0x4000
+[    3.441741] [GPU/EB] @gpueb_reserved_mem_init: Reserved block[1] phys:0x7fe74000, virt:0xffffffc011804000, len:0x180000
+[    3.441743] [GPU/EB] @gpueb_reserved_mem_init: Total memory in memory table is more than reserved
+[    3.441744] [GPU/EB] @__mt_gpueb_pdrv_probe: gpueb no logger support.
+[    3.441746] gpueb hwvoter mtk_ipi_register done
+[    3.441750] gpueb_hw_voter_create_procfs done
+[    3.441760] [GPU/EB] @gpueb_timesync_init: g_gpueb_ts_mbox = 0
+[    3.441762] [GPU/EB] @gpueb_timesync_init: g_gpueb_ts_mbox_offset_base = 15
+[    3.441904] [GPU/EB] @gpueb_timesync_init: [GPUEB_TS] ts: cycle_last 300853055, time_base:3441902700, wrap:4398046511101
+[    3.441908] [GPU/EB] @timesync_sync_base_internal: [GPUEB_TS] update base: ts=3441906392, tick=0x11eea76f, fz=0, ver=1
+[    3.441910] [GPU/EB] @__mt_gpueb_pdrv_probe: GPUEB driver probe done
+[    3.446046] [FHCTL], <parse_dt(), 142> domain<gpu0>, method<fhctl-gpueb>
+[    3.446056] [FHCTL], <parse_dt(), 142> domain<gpu3>, method<fhctl-gpueb>
+[    3.446220] [FHCTL], <fhctl_gpueb_init(), 467> 
+[    3.446221] [FHCTL], <gpueb_init_v1(), 309> array<ffffff800ebfe230>, mfg-ao-mfgpll
+[    3.446223] [FHCTL], <gpueb_init_v1(), 320> [GPUEB] ipi_get channel_id: 4
+[    3.446225] [FHCTL], <gpueb_init_v1(), 329> 
+[    3.446226] [FHCTL], <init_v1(), 37> init domain<gpu0>
+[    3.446227] [FHCTL], <init_v1(), 95> pll<mfgpll>, dds_mask<4194303>, data<ffffffeb5e4e2460> offset<ffffffeb5e4e24f0> regs<ffffffeb5e4e73a8> 
+[    3.446229] [FHCTL], <gpueb_init_v1(), 309> array<ffffff800ebfe280>, mfgsc-ao-mfgscpll
+[    3.446231] [FHCTL], <init_v1(), 37> init domain<gpu3>
+[    3.446232] [FHCTL], <init_v1(), 95> pll<mfgscpll>, dds_mask<4194303>, data<ffffffeb5e4e2588> offset<ffffffeb5e4e2618> regs<ffffffeb5e4e74c8> 
+[    3.446234] [FHCTL], <fhctl_gpueb_init(), 498> 
+[    3.446259] [FHCTL], <init_v1(), 33> domain<gpu0> inited
+[    3.446260] [FHCTL], <init_v1(), 33> domain<gpu3> inited
+[    3.526968] Could not create tracefs 'low_battery_throttling_gpu_freq' directory
+[    3.534695] [GPU/FREQ][INFO]@gpufreq_wrapper_init: start to init gpufreq wrapper driver
+[    3.534749] [GPU/FREQ][INFO]@gpufreq_wrapper_pdrv_probe: start to probe gpufreq wrapper driver
+[    3.534946] [GPU/FREQ][INFO]@gpufreq_shared_memory_init: shared status memory: 0xffffffc011e00000 (phy_addr: 0x7fe70000, size: 0x4000)
+[    3.535927] [GPU/FREQ][INFO]@gpufreq_wrapper_pdrv_probe: gpufreq wrapper driver probe done, dual_buck: false, gpueb_mode: on
+[    3.536635] [GPU/FREQ][INFO]@gpufreq_wrapper_init: gpufreq wrapper driver init done
+[    3.537932] Could not create tracefs 'low_battery_throttling_gpu_freq' directory
+[    3.541870] [GPU/FREQ][INFO]@__gpufreq_init: start to init gpufreq platform driver
+[    3.542122] [GPU/FREQ][INFO]@__gpufreq_pdrv_probe: start to probe gpufreq platform driver
+[    3.542542] [GPU/FREQ][INFO]@__gpufreq_pdrv_probe: gpufreq platform probe only init reg/pmic/fp in EB mode
+[    3.542660] [GPU/FREQ][INFO]@gpufreq_history_init: MFGSYS history base: 0xffffffc0114e8800
+[    3.542799] [GPU/FREQ][INFO]@__gpufreq_pdrv_probe: gpufreq platform driver probe done
+[    3.543109] [GPU/FREQ][INFO]@__gpufreq_init: gpufreq platform driver init done
+[    3.554565] [GPU/GED][INFO]@ged_init: @ged_init: start to init ged driver
+[    3.554974] [GPU/GED][INFO]@ged_pdrv_probe: @ged_pdrv_probe: start to probe ged driver
+[    3.555224] [GPU/GED][INFO]@check_eb_config: check_eb_config. gpueb_support: 1, fdvfs_support: 0, gpu_freq_notify_support: 1
+[    3.555228] [GPU/GED][INFO]@check_eb_config: fastdvfs_mode: 0
+[    3.555329] [GPU/GED][ERROR]@check_apo_policy: fail to read APO policy (-22)
+[    3.555333] [GPU/GED][INFO]@check_apo_policy: check_apo_policy. APO policy support: 0
+[    3.555415] [GPU/GED][ERROR]@check_frame_base_optimize: check_frame_base_optimize. g_ged_frame_base_optimize: 0
+[    3.555547] [GPU/FDVFS][INFO]@mtk_set_ged_ready_handler: (attempt 1) mtk_set_ged_ready return 0
+[    3.555552] [GPU/FDVFS][INFO]@fdvfs_init: succeed to register channel: (7)(0), ipi_size: 6
+[    3.555647] [GPU/FDVFS][INFO]@_gpu_fastdvfs_of_ioremap: @919 mapped_addr: 00000000ed1dcf39
+[    3.555652] [GPU/GED][INFO]@ged_pdrv_probe: @ged_pdrv_probe: fdvfs init done
+[    3.555904] [GPU/GED][ERROR]@ged_dcs_init_platform_info: Failed to find gpu_dcs node
+[    3.555909] [GPU/GED][ERROR]@ged_segment_id_init: fail to get mt6985_efuse_segment_cell (-2)
+[    3.555911] [GPU/GED][INFO]@ged_segment_id_init: efuse_id: 0x0, segment_id: 255
+[    3.555914] [GPU/GED][INFO]@ged_gpufreq_init: ged_gpufreq_init: start to init GPU Freq
+[    3.556702] [GPU/GED][INFO]@ged_dvfs_system_init: Failed to find reduce_mips_dvfs_node
+[    3.556706] [GPU/GED][INFO]@ged_dvfs_system_init: dts not support gpueb dvfs
+[    3.556941] [GPU/GED][INFO]@ged_dvfs_system_init: Failed to find async_dvfs_node
+[    3.559588] [GPU/GED][ERROR]@gpu_slc_sysram_init: [GPU_SLC]gpu_slc_sysram_init Cannot find gpu slc dts node
+[    3.559593] [GPU/GED][ERROR]@ged_gpu_slc_init: [GPU_SLC]ged_gpu_slc_init null slc stat
+[    3.559821] [GPU/GED][INFO]@ged_pdrv_probe: @ged_pdrv_probe: ged driver probe done
+[    3.560317] [GPU/GED][INFO]@ged_init: @ged_init: ged driver init done
+[    3.572261] logd: LogFlowCtrl: version changed, reset quota
+[    3.578836] init: processing action (late-init) from (/system/etc/init/gpuservice.rc:3)
+[    3.634060] mali 13000000.mali: Kernel DDK version r44p1-01eac0
+[    3.634071] mali 13000000.mali: Sleep mode: No dts property setting, default disabled
+[    3.634076] mali 13000000.mali: GPU PM Callback - Initialize Done
+[    3.634240] mali 13000000.mali: @mtk_logbuffer_init: Reserved memory region: phys=0x7f200000 size=0x200000 virt=0xffffffc012400000
+[    3.634249] mali 13000000.mali: @mtk_logbuffer_init_internal: name='logbuf_regular' entries=0x00000000b3d008e3 size=1048576 is_circular=1 rmem_virt=0x00000000b3d008e3 rmem_size=2097152 fallback=0
+[    3.634258] mali 13000000.mali: @mtk_logbuffer_init_internal: name='logbuf_critical' entries=0x000000004593d6d5 size=524288 is_circular=1 rmem_virt=0x00000000b3d008e3 rmem_size=1048576 fallback=0
+[    3.634265] mali 13000000.mali: @mtk_logbuffer_init_internal: name='logbuf_exception' entries=0x0000000026ae6f02 size=524288 is_circular=0 rmem_virt=0x00000000b3d008e3 rmem_size=524288 fallback=0
+[    3.634433] mali 13000000.mali: GPU metrics tracepoint support enabled
+[    3.637795] mali 13000000.mali: GPU identified as 0x3 arch 11.8.10 r1p3 status 0
+[    3.638640] mali 13000000.mali: No priority control manager is configured
+[    3.638709] mali 13000000.mali: Memory group manager successfully loaded
+[    3.638857] mali 13000000.mali: Protected memory allocator successfully loaded
+[    3.638862] mali 13000000.mali: Using coherency mode 0 set from dtb
+[    3.639794] mali 13000000.mali: GPU soft reset completed
+[    3.640607] mali 13000000.mali: GPU soft power reset completed
+[    3.641998] [GPU/GED][INFO]@check_sysram_support: [GPU_QOS] sysram support: 1
+[    3.642091] [GPU/GED][INFO]@_gpu_bm_of_ioremap: [GPU_QOS]mapped_addr: 00000000bb2016a7
+[    3.642097] [GPU/GED][INFO]@_gpu_bm_of_ioremap: [GPU_QOS] get physical memory addr: 112000
+[    3.642099] [GPU/GED][INFO]@get_rec_addr: [GPU_QOS] SYSRAM virtual memory addr= 117fd000 size= 5
+[    3.642176] @_MTKGPUQoS_init: g_mode: 0, g_value: 0
+[    3.642186] mali 13000000.mali: * MALI kbase_mmap_min_addr compiled to CONFIG_DEFAULT_MMAP_MIN_ADDR, no runtime update possible! *
+[    3.642188] mali 13000000.mali: Probed as mali0
+[    3.843187] vold: Disk at 254:73 changed
+[    4.157069] vold: Disk at 254:72 changed
+[    4.157292] vold: Disk at 254:74 changed
+[    4.345851] Modules linked in: oplus_bsp_memleak_detect_simple(OE+) backlight_cooling(OE) charger_cooling(OE) vtskin_temp(OE) board_temp(OE) thermal_trace(OE) thermal_generic_adc(E) pmic_temp(OE) soc_temp_lvts(OE) thermal_interface(OE) mt6897_mt6368(OE) mtk_soc_offload_common(OE) snd_soc_mt6368(OE) mt6368_accdet(OE) fsa4480_i2c(OE) snd_soc_mt6897_afe(OE) snd_soc_mtk_scp_ultra(OE) mtk_btcvsd(OE) snd_hal_feedback(OE) snd_soc_tfa98xx(OE) snd_soc_typec_switch(OE) snd_audio_extend(OE) snd_soc_sipa_tuning(OE) snd_soc_sipa(OE) snd_speaker_manager(OE) snd_soc_aw882xx(OE) snd_soc_rt5512(OE) richtek_spm_cls(OE) mtk_sp_spk_amp(OE) usb_offload(OE) snd_soc_mtk_common(OE) mtk_scp_ultra(OE) snd_soc_audiodsp_common(OE) audio_ipi(OE) mtk_scp_audiocommon(OE) scp(OE) adsp_v2(OE) nvmem_mt635x_efuse(OE) mali_dmabuf_test_mt6897_r44(OE) mali_kbase_mt6897_r44(OE) mtk_sec_heap(OE) gt9896s(OE) gt9895(OE) tui_common(OE) apusys(OE) apu_top(OE) tmem_ffa(OE) mali_mgm_mt6897_r44(OE)
+[    4.345877] mali_prot_alloc_mt6897_r44(OE) ged(OE) mtk_gpu_qos(OE) mtk_qos(OE) mtk_gpufreq_mt6897(OE) mtk_peak_power_budget(OE) mtk_gpu_power_throttling(OE) mtk_gpufreq_wrapper(OE) mtk_pbm(OE) mtk_mdpm(OE) mtk_cpu_power_throttling(OE) mtk_bp_thl(OE) mtk_dynamic_loading_throttling(OE) mtk_low_battery_throttling(OE) mtk_battery_oc_throttling(OE) sspm_v3(OE) mtk_irtx_pwm(OE) mtk_pwm(OE) rps_perf(OE) trace_mmstat(OE) mtk_gpu_hal(OE) mtk_ssc_dbg_v2(OE) mtk_ssc(OE) mtk_pmic_oc_debug(OE) camera_dpe_isp7sp(OE) mtk_aie_debug_7sp(OE) mtk_aie(OE) mtk_imgsys_isp7sp(OE) mtk_imgsys_v4l2(OE) mtk_imgsys_cmdq(OE) mtk_ipesys_me(OE) mtk_hcp(OE) mtk_et(OE) cmdq_sec_drv(OE) gz_tz_system(OE) gz_ipc_mod(OE) gz_trusty_mod(OE) mtk_vmm_notifier(OE) clk_dbg_mt6897(OE) fhctl(OE) mcupm(OE) gpueb(OE) spmi_mtk_mpu(OE) syscon_reboot_mode(E) reboot_mode(E) mac80211(E) cfg80211(E) oplus_freqqos_monitor(OE) horae_shell_temp(OE) oplus_bsp_midas(OE) oplus_bsp_synaptics_tcm2(OE) oplus_bsp_pogo_keyboard(OE)
+[    4.415339] fsa4480-driver 6-0042: fsa4480_usbc_event_changed: switch chip is HL5280
+[    4.415344] fsa4480-driver 6-0042: fsa4480_usbc_event_changed: typeC event: 9 plug_state: 0
+[    4.415430] fsa4480-driver 6-0042: fsa4480_usbc_event_changed: switch chip is HL5280
+[    4.415435] fsa4480-driver 6-0042: fsa4480_usbc_event_changed: typeC event: 19 plug_state: 0
+[    4.415504] fsa4480-driver 6-0042: fsa4480_usbc_event_changed: switch chip is HL5280
+[    4.415509] fsa4480-driver 6-0042: fsa4480_usbc_event_changed: typeC event: 15 plug_state: 0
+[    4.504592] [INFO]: OPLUS_CHG[CHG_WIRED]([oplus_wired_current_set][573]): vbus_changed=false, icl_changed=false
+[    4.897420] usb_offload(OE) snd_soc_mtk_common(OE) mtk_scp_ultra(OE) snd_soc_audiodsp_common(OE) audio_ipi(OE) mtk_scp_audiocommon(OE) scp(OE) adsp_v2(OE) nvmem_mt635x_efuse(OE) mali_dmabuf_test_mt6897_r44(OE) mali_kbase_mt6897_r44(OE) mtk_sec_heap(OE) gt9896s(OE) gt9895(OE) tui_common(OE) apusys(OE) apu_top(OE) tmem_ffa(OE) mali_mgm_mt6897_r44(OE) mali_prot_alloc_mt6897_r44(OE) ged(OE) mtk_gpu_qos(OE) mtk_qos(OE) mtk_gpufreq_mt6897(OE) mtk_peak_power_budget(OE) mtk_gpu_power_throttling(OE) mtk_gpufreq_wrapper(OE) mtk_pbm(OE) mtk_mdpm(OE) mtk_cpu_power_throttling(OE) mtk_bp_thl(OE) mtk_dynamic_loading_throttling(OE) mtk_low_battery_throttling(OE) mtk_battery_oc_throttling(OE) sspm_v3(OE) mtk_irtx_pwm(OE) mtk_pwm(OE) rps_perf(OE) trace_mmstat(OE) mtk_gpu_hal(OE) mtk_ssc_dbg_v2(OE) mtk_ssc(OE) mtk_pmic_oc_debug(OE) camera_dpe_isp7sp(OE) mtk_aie_debug_7sp(OE) mtk_aie(OE) mtk_imgsys_isp7sp(OE) mtk_imgsys_v4l2(OE) mtk_imgsys_cmdq(OE) mtk_ipesys_me(OE) mtk_hcp(OE) mtk_et(OE)
+[    4.897447] cmdq_sec_drv(OE) gz_tz_system(OE) gz_ipc_mod(OE) gz_trusty_mod(OE) mtk_vmm_notifier(OE) clk_dbg_mt6897(OE) fhctl(OE) mcupm(OE) gpueb(OE) spmi_mtk_mpu(OE) syscon_reboot_mode(E) reboot_mode(E) mac80211(E) cfg80211(E) oplus_freqqos_monitor(OE) horae_shell_temp(OE) oplus_bsp_midas(OE) oplus_bsp_synaptics_tcm2(OE) oplus_bsp_pogo_keyboard(OE) oplus_magcvr_mxm1120(OE) oplus_magcvr_ak09973(OE) oplus_magnetic_cover(OE) oplus_ft3683g(OE) oplus_hbp_core(OE) oplus_bsp_dfr_shutdown_speed(OE) oplus_bsp_dfr_kmsg_wb(OE) oplus_bsp_dfr_phoenix(OE) oplus_bsp_cpu_game(OE) oplus_bsp_game_opt(OE) oplus_cam_event_report(OE) oplus_secure_guard(OE) oplus_secure_common(OE) oplus_bsp_uff_fp_driver(OE) nfc(E) mac802154(E) ieee802154_socket(E) ieee802154_6lowpan(E) ieee802154(E) nhc_udp(E) nhc_routing(E) nhc_mobility(E) nhc_ipv6(E) nhc_hop(E) nhc_fragment(E) nhc_dest(E) 6lowpan(E) diag(E) tipc(E) l2tp_ppp(E) l2tp_core(E) hidp(E) rfcomm(E) can_gw(E) can_bcm(E) can_raw(E) can(E) 8021q(E)
+[    4.901287] snd_soc_rt5512(OE) richtek_spm_cls(OE) mtk_sp_spk_amp(OE) usb_offload(OE) snd_soc_mtk_common(OE) mtk_scp_ultra(OE) snd_soc_audiodsp_common(OE) audio_ipi(OE) mtk_scp_audiocommon(OE) scp(OE) adsp_v2(OE) nvmem_mt635x_efuse(OE) mali_dmabuf_test_mt6897_r44(OE) mali_kbase_mt6897_r44(OE) mtk_sec_heap(OE) gt9896s(OE) gt9895(OE) tui_common(OE) apusys(OE) apu_top(OE) tmem_ffa(OE) mali_mgm_mt6897_r44(OE) mali_prot_alloc_mt6897_r44(OE) ged(OE) mtk_gpu_qos(OE) mtk_qos(OE) mtk_gpufreq_mt6897(OE) mtk_peak_power_budget(OE) mtk_gpu_power_throttling(OE) mtk_gpufreq_wrapper(OE) mtk_pbm(OE) mtk_mdpm(OE) mtk_cpu_power_throttling(OE) mtk_bp_thl(OE) mtk_dynamic_loading_throttling(OE) mtk_low_battery_throttling(OE) mtk_battery_oc_throttling(OE) sspm_v3(OE) mtk_irtx_pwm(OE) mtk_pwm(OE) rps_perf(OE) trace_mmstat(OE) mtk_gpu_hal(OE) mtk_ssc_dbg_v2(OE) mtk_ssc(OE) mtk_pmic_oc_debug(OE) camera_dpe_isp7sp(OE) mtk_aie_debug_7sp(OE) mtk_aie(OE) mtk_imgsys_isp7sp(OE) mtk_imgsys_v4l2(OE)
+[    4.901309] mtk_imgsys_cmdq(OE) mtk_ipesys_me(OE) mtk_hcp(OE) mtk_et(OE) cmdq_sec_drv(OE) gz_tz_system(OE) gz_ipc_mod(OE) gz_trusty_mod(OE) mtk_vmm_notifier(OE) clk_dbg_mt6897(OE) fhctl(OE) mcupm(OE) gpueb(OE) spmi_mtk_mpu(OE) syscon_reboot_mode(E) reboot_mode(E) mac80211(E) cfg80211(E) oplus_freqqos_monitor(OE) horae_shell_temp(OE) oplus_bsp_midas(OE) oplus_bsp_synaptics_tcm2(OE) oplus_bsp_pogo_keyboard(OE) oplus_magcvr_mxm1120(OE) oplus_magcvr_ak09973(OE) oplus_magnetic_cover(OE) oplus_ft3683g(OE) oplus_hbp_core(OE) oplus_bsp_dfr_shutdown_speed(OE) oplus_bsp_dfr_kmsg_wb(OE) oplus_bsp_dfr_phoenix(OE) oplus_bsp_cpu_game(OE) oplus_bsp_game_opt(OE) oplus_cam_event_report(OE) oplus_secure_guard(OE) oplus_secure_common(OE) oplus_bsp_uff_fp_driver(OE) nfc(E) mac802154(E) ieee802154_socket(E) ieee802154_6lowpan(E) ieee802154(E) nhc_udp(E) nhc_routing(E) nhc_mobility(E) nhc_ipv6(E) nhc_hop(E) nhc_fragment(E) nhc_dest(E) 6lowpan(E) diag(E) tipc(E) l2tp_ppp(E) l2tp_core(E)
+[    4.916690] snd_audio_extend(OE) snd_soc_sipa_tuning(OE) snd_soc_sipa(OE) snd_speaker_manager(OE) snd_soc_aw882xx(OE) snd_soc_rt5512(OE) richtek_spm_cls(OE) mtk_sp_spk_amp(OE) usb_offload(OE) snd_soc_mtk_common(OE) mtk_scp_ultra(OE) snd_soc_audiodsp_common(OE) audio_ipi(OE) mtk_scp_audiocommon(OE) scp(OE) adsp_v2(OE) nvmem_mt635x_efuse(OE) mali_dmabuf_test_mt6897_r44(OE) mali_kbase_mt6897_r44(OE) mtk_sec_heap(OE) gt9896s(OE) gt9895(OE) tui_common(OE) apusys(OE) apu_top(OE) tmem_ffa(OE) mali_mgm_mt6897_r44(OE) mali_prot_alloc_mt6897_r44(OE) ged(OE) mtk_gpu_qos(OE) mtk_qos(OE) mtk_gpufreq_mt6897(OE) mtk_peak_power_budget(OE) mtk_gpu_power_throttling(OE) mtk_gpufreq_wrapper(OE) mtk_pbm(OE) mtk_mdpm(OE) mtk_cpu_power_throttling(OE) mtk_bp_thl(OE) mtk_dynamic_loading_throttling(OE) mtk_low_battery_throttling(OE) mtk_battery_oc_throttling(OE) sspm_v3(OE) mtk_irtx_pwm(OE) mtk_pwm(OE) rps_perf(OE) trace_mmstat(OE) mtk_gpu_hal(OE) mtk_ssc_dbg_v2(OE) mtk_ssc(OE)
+[    4.916715] mtk_pmic_oc_debug(OE) camera_dpe_isp7sp(OE) mtk_aie_debug_7sp(OE) mtk_aie(OE) mtk_imgsys_isp7sp(OE) mtk_imgsys_v4l2(OE) mtk_imgsys_cmdq(OE) mtk_ipesys_me(OE) mtk_hcp(OE) mtk_et(OE) cmdq_sec_drv(OE) gz_tz_system(OE) gz_ipc_mod(OE) gz_trusty_mod(OE) mtk_vmm_notifier(OE) clk_dbg_mt6897(OE) fhctl(OE) mcupm(OE) gpueb(OE) spmi_mtk_mpu(OE) syscon_reboot_mode(E) reboot_mode(E) mac80211(E) cfg80211(E) oplus_freqqos_monitor(OE) horae_shell_temp(OE) oplus_bsp_midas(OE) oplus_bsp_synaptics_tcm2(OE) oplus_bsp_pogo_keyboard(OE) oplus_magcvr_mxm1120(OE) oplus_magcvr_ak09973(OE) oplus_magnetic_cover(OE) oplus_ft3683g(OE) oplus_hbp_core(OE) oplus_bsp_dfr_shutdown_speed(OE) oplus_bsp_dfr_kmsg_wb(OE) oplus_bsp_dfr_phoenix(OE) oplus_bsp_cpu_game(OE) oplus_bsp_game_opt(OE) oplus_cam_event_report(OE) oplus_secure_guard(OE) oplus_secure_common(OE) oplus_bsp_uff_fp_driver(OE) nfc(E) mac802154(E) ieee802154_socket(E) ieee802154_6lowpan(E) ieee802154(E) nhc_udp(E) nhc_routing(E)
+[    4.923177] snd_soc_tfa98xx(OE) snd_soc_typec_switch(OE) snd_audio_extend(OE) snd_soc_sipa_tuning(OE) snd_soc_sipa(OE) snd_speaker_manager(OE) snd_soc_aw882xx(OE) snd_soc_rt5512(OE) richtek_spm_cls(OE) mtk_sp_spk_amp(OE) usb_offload(OE) snd_soc_mtk_common(OE) mtk_scp_ultra(OE) snd_soc_audiodsp_common(OE) audio_ipi(OE) mtk_scp_audiocommon(OE) scp(OE) adsp_v2(OE) nvmem_mt635x_efuse(OE) mali_dmabuf_test_mt6897_r44(OE) mali_kbase_mt6897_r44(OE) mtk_sec_heap(OE) gt9896s(OE) gt9895(OE) tui_common(OE) apusys(OE) apu_top(OE) tmem_ffa(OE) mali_mgm_mt6897_r44(OE) mali_prot_alloc_mt6897_r44(OE) ged(OE) mtk_gpu_qos(OE) mtk_qos(OE) mtk_gpufreq_mt6897(OE) mtk_peak_power_budget(OE) mtk_gpu_power_throttling(OE) mtk_gpufreq_wrapper(OE) mtk_pbm(OE) mtk_mdpm(OE) mtk_cpu_power_throttling(OE) mtk_bp_thl(OE) mtk_dynamic_loading_throttling(OE) mtk_low_battery_throttling(OE) mtk_battery_oc_throttling(OE) sspm_v3(OE) mtk_irtx_pwm(OE) mtk_pwm(OE) rps_perf(OE) trace_mmstat(OE) mtk_gpu_hal(OE)
+[    4.923203] mtk_ssc_dbg_v2(OE) mtk_ssc(OE) mtk_pmic_oc_debug(OE) camera_dpe_isp7sp(OE) mtk_aie_debug_7sp(OE) mtk_aie(OE) mtk_imgsys_isp7sp(OE) mtk_imgsys_v4l2(OE) mtk_imgsys_cmdq(OE) mtk_ipesys_me(OE) mtk_hcp(OE) mtk_et(OE) cmdq_sec_drv(OE) gz_tz_system(OE) gz_ipc_mod(OE) gz_trusty_mod(OE) mtk_vmm_notifier(OE) clk_dbg_mt6897(OE) fhctl(OE) mcupm(OE) gpueb(OE) spmi_mtk_mpu(OE) syscon_reboot_mode(E) reboot_mode(E) mac80211(E) cfg80211(E) oplus_freqqos_monitor(OE) horae_shell_temp(OE) oplus_bsp_midas(OE) oplus_bsp_synaptics_tcm2(OE) oplus_bsp_pogo_keyboard(OE) oplus_magcvr_mxm1120(OE) oplus_magcvr_ak09973(OE) oplus_magnetic_cover(OE) oplus_ft3683g(OE) oplus_hbp_core(OE) oplus_bsp_dfr_shutdown_speed(OE) oplus_bsp_dfr_kmsg_wb(OE) oplus_bsp_dfr_phoenix(OE) oplus_bsp_cpu_game(OE) oplus_bsp_game_opt(OE) oplus_cam_event_report(OE) oplus_secure_guard(OE) oplus_secure_common(OE) oplus_bsp_uff_fp_driver(OE) nfc(E) mac802154(E) ieee802154_socket(E) ieee802154_6lowpan(E) ieee802154(E)
+[    4.931853] snd_soc_mt6897_afe(OE) snd_soc_mtk_scp_ultra(OE) mtk_btcvsd(OE) snd_hal_feedback(OE) snd_soc_tfa98xx(OE) snd_soc_typec_switch(OE) snd_audio_extend(OE) snd_soc_sipa_tuning(OE) snd_soc_sipa(OE) snd_speaker_manager(OE) snd_soc_aw882xx(OE) snd_soc_rt5512(OE) richtek_spm_cls(OE) mtk_sp_spk_amp(OE) usb_offload(OE) snd_soc_mtk_common(OE) mtk_scp_ultra(OE) snd_soc_audiodsp_common(OE) audio_ipi(OE) mtk_scp_audiocommon(OE) scp(OE) adsp_v2(OE) nvmem_mt635x_efuse(OE) mali_dmabuf_test_mt6897_r44(OE) mali_kbase_mt6897_r44(OE) mtk_sec_heap(OE) gt9896s(OE) gt9895(OE) tui_common(OE) apusys(OE) apu_top(OE) tmem_ffa(OE) mali_mgm_mt6897_r44(OE) mali_prot_alloc_mt6897_r44(OE) ged(OE) mtk_gpu_qos(OE) mtk_qos(OE) mtk_gpufreq_mt6897(OE) mtk_peak_power_budget(OE) mtk_gpu_power_throttling(OE) mtk_gpufreq_wrapper(OE) mtk_pbm(OE) mtk_mdpm(OE) mtk_cpu_power_throttling(OE) mtk_bp_thl(OE) mtk_dynamic_loading_throttling(OE) mtk_low_battery_throttling(OE) mtk_battery_oc_throttling(OE)
+[    4.931878] sspm_v3(OE) mtk_irtx_pwm(OE) mtk_pwm(OE) rps_perf(OE) trace_mmstat(OE) mtk_gpu_hal(OE) mtk_ssc_dbg_v2(OE) mtk_ssc(OE) mtk_pmic_oc_debug(OE) camera_dpe_isp7sp(OE) mtk_aie_debug_7sp(OE) mtk_aie(OE) mtk_imgsys_isp7sp(OE) mtk_imgsys_v4l2(OE) mtk_imgsys_cmdq(OE) mtk_ipesys_me(OE) mtk_hcp(OE) mtk_et(OE) cmdq_sec_drv(OE) gz_tz_system(OE) gz_ipc_mod(OE) gz_trusty_mod(OE) mtk_vmm_notifier(OE) clk_dbg_mt6897(OE) fhctl(OE) mcupm(OE) gpueb(OE) spmi_mtk_mpu(OE) syscon_reboot_mode(E) reboot_mode(E) mac80211(E) cfg80211(E) oplus_freqqos_monitor(OE) horae_shell_temp(OE) oplus_bsp_midas(OE) oplus_bsp_synaptics_tcm2(OE) oplus_bsp_pogo_keyboard(OE) oplus_magcvr_mxm1120(OE) oplus_magcvr_ak09973(OE) oplus_magnetic_cover(OE) oplus_ft3683g(OE) oplus_hbp_core(OE)
+[    4.942594] [MBK_INFO] mbraink_dev_init: device create file mbraink gpu ret = 0
+[    5.010465] snd_soc_mt6897_afe(OE) snd_soc_mtk_scp_ultra(OE) mtk_btcvsd(OE) snd_hal_feedback(OE) snd_soc_tfa98xx(OE) snd_soc_typec_switch(OE) snd_audio_extend(OE) snd_soc_sipa_tuning(OE) snd_soc_sipa(OE) snd_speaker_manager(OE) snd_soc_aw882xx(OE) snd_soc_rt5512(OE) richtek_spm_cls(OE) mtk_sp_spk_amp(OE) usb_offload(OE) snd_soc_mtk_common(OE) mtk_scp_ultra(OE) snd_soc_audiodsp_common(OE) audio_ipi(OE) mtk_scp_audiocommon(OE) scp(OE) adsp_v2(OE) nvmem_mt635x_efuse(OE) mali_dmabuf_test_mt6897_r44(OE) mali_kbase_mt6897_r44(OE) mtk_sec_heap(OE) gt9896s(OE) gt9895(OE) tui_common(OE) apusys(OE) apu_top(OE) tmem_ffa(OE) mali_mgm_mt6897_r44(OE) mali_prot_alloc_mt6897_r44(OE) ged(OE) mtk_gpu_qos(OE) mtk_qos(OE) mtk_gpufreq_mt6897(OE) mtk_peak_power_budget(OE) mtk_gpu_power_throttling(OE) mtk_gpufreq_wrapper(OE) mtk_pbm(OE) mtk_mdpm(OE) mtk_cpu_power_throttling(OE) mtk_bp_thl(OE) mtk_dynamic_loading_throttling(OE) mtk_low_battery_throttling(OE) mtk_battery_oc_throttling(OE)
+[    5.010489] sspm_v3(OE) mtk_irtx_pwm(OE) mtk_pwm(OE) rps_perf(OE) trace_mmstat(OE) mtk_gpu_hal(OE) mtk_ssc_dbg_v2(OE) mtk_ssc(OE) mtk_pmic_oc_debug(OE) camera_dpe_isp7sp(OE) mtk_aie_debug_7sp(OE) mtk_aie(OE) mtk_imgsys_isp7sp(OE) mtk_imgsys_v4l2(OE) mtk_imgsys_cmdq(OE) mtk_ipesys_me(OE) mtk_hcp(OE) mtk_et(OE) cmdq_sec_drv(OE) gz_tz_system(OE) gz_ipc_mod(OE) gz_trusty_mod(OE) mtk_vmm_notifier(OE) clk_dbg_mt6897(OE) fhctl(OE) mcupm(OE) gpueb(OE) spmi_mtk_mpu(OE) syscon_reboot_mode(E) reboot_mode(E) mac80211(E) cfg80211(E) oplus_freqqos_monitor(OE) horae_shell_temp(OE) oplus_bsp_midas(OE) oplus_bsp_synaptics_tcm2(OE) oplus_bsp_pogo_keyboard(OE) oplus_magcvr_mxm1120(OE) oplus_magcvr_ak09973(OE) oplus_magnetic_cover(OE) oplus_ft3683g(OE) oplus_hbp_core(OE) oplus_bsp_dfr_shutdown_speed(OE) oplus_bsp_dfr_kmsg_wb(OE) oplus_bsp_dfr_phoenix(OE) oplus_bsp_cpu_game(OE) oplus_bsp_game_opt(OE) oplus_cam_event_report(OE) oplus_secure_guard(OE) oplus_secure_common(OE)
+[    6.268361] BpfLoader: Platform BpfLoader loading optional ELF object /system/etc/bpf/gpuMem.o with license Apache 2.0
+[    6.268817] BpfLoader: map /sys/fs/bpf/map_gpuMem_gpu_mem_total_map id 40
+[    6.269447] BpfLoader: prog /sys/fs/bpf/prog_gpuMem_tracepoint_gpu_mem_gpu_mem_total id 44
+[    6.269538] BpfLoader: Platform BpfLoader loading optional ELF object /system/etc/bpf/gpuWork.o with license Apache 2.0
+[    6.269985] BpfLoader: map /sys/fs/bpf/map_gpuWork_gpu_work_map id 41
+[    6.270022] BpfLoader: map /sys/fs/bpf/map_gpuWork_gpu_work_global_data id 42
+[    6.270907] BpfLoader: prog /sys/fs/bpf/prog_gpuWork_tracepoint_power_gpu_work_period id 45
+[    6.524001] healthd: batteryFirstUsageDatePath not found
+[    6.607977] init: starting service 'gpu'...
+[    6.610471] init: ... started service 'gpu' has pid 1122
+[    6.657040] init: starting service 'fuelgauged'...
+[    6.661184] init: ... started service 'fuelgauged' has pid 1179
+[    6.764351] [leds -> ccorr] led type changed: 0
+[    6.764358] [disp_aal][leds -> aal] led type changed: 0
+[    6.833300] Could not create tracefs 'low_battery_throttling_gpu_freq' directory
+[    6.833305] Could not create directory for event low_battery_throttling_gpu_freq
+[    6.833315] Could not create tracefs 'low_battery_throttling_gpu_freq' directory
+[    6.833316] Could not create directory for event low_battery_throttling_gpu_freq
+[    6.926163] mali 13000000.mali: Loading Mali firmware 0x2050000
+[    6.926712] mali 13000000.mali: Mali firmware git_sha: 9f6c2edbe24cc5a5ffcf23c56c04bc01c21b7009 
+[    6.927494] mali 13000000.mali: External quirks 0: 0x00000001
+[    6.938102] mali 13000000.mali: [me_CSFFWLOG_reserved] phys = 0x7fffb000, size = 16384
+[    6.938491] mali 13000000.mali: CSF firmware was successfully initialized by process 'magt'
+[    7.005717] [INFO]: OPLUS_CHG[CHG_WIRED]([oplus_wired_current_set][573]): vbus_changed=false, icl_changed=false
+[    7.213759] [INFO]: OPLUS_CHG[CHG_WIRED]([oplus_wired_current_set][573]): vbus_changed=false, icl_changed=false
+[   10.182261] [wlan][894]wlanFwImageDownload:(INIT INFO) aucReleaseManifest fw_ver=t-neptune-sp-soc7_0-2430-tc16sp-PONSOT_SOC7_0_E1_ASIC_WF-20241231151135
+[   12.126927] init: starting service 'storaged'...
+[   12.131207] init: ... started service 'storaged' has pid 1491
+[   12.177517] init: starting service 'fuelgauged_nvram'...
+[   12.179164] init: ... started service 'fuelgauged_nvram' has pid 1528
+[   12.225177] init: Service 'fuelgauged_nvram' (pid 1528) exited with status 0 oneshot service took 0.046000 seconds in background
+[   12.225184] init: Sending signal 9 to service 'fuelgauged_nvram' (pid 1528) process group...
+[   12.464286] servicemanager: Caller(pid=1491,uid=0,sid=u:r:storaged:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
+[   12.615617] [leds -> ccorr] led type changed: 0
+[   12.615624] [disp_aal][leds -> aal] led type changed: 0
+[   12.644549] [INFO]: OPLUS_CHG[CHG_WIRED]([oplus_wired_current_set][573]): vbus_changed=false, icl_changed=false
+[   19.086511] [wlan][896]wlanFwImageDownload:(INIT INFO) aucReleaseManifest fw_ver=t-neptune-sp-soc7_0-2430-tc16sp-PONSOT_SOC7_0_E1_ASIC_WF-20241231151135
+[   25.141379] Could not create tracefs 'low_battery_throttling_gpu_freq' directory
+[   25.141387] Could not create directory for event low_battery_throttling_gpu_freq
+[   25.141398] Could not create tracefs 'low_battery_throttling_gpu_freq' directory
+[   25.141399] Could not create directory for event low_battery_throttling_gpu_freq
+[   25.256048] Could not create tracefs 'low_battery_throttling_gpu_freq' directory
+[   25.256065] Could not create directory for event low_battery_throttling_gpu_freq
+[   25.256082] Could not create tracefs 'low_battery_throttling_gpu_freq' directory
+[   25.256084] Could not create directory for event low_battery_throttling_gpu_freq
+[   25.608668] custom_upbound_gpu_freq_store: UrccWorker(1194) limit gpu freq 0
+[   27.357481] [oplus_connectivity_sla] oplus_sla_iface_changed line:1131 oplus_sla_iface_changed index:0, up:1, ifname:wlan0
+[   27.357491] [oplus_connectivity_sla] oplus_sla_iface_changed line:1155 ifname = wlan0,ifup = 1
+[   30.937371] [powerkey_monitor]: systemserver_pid changed
+[   34.209877] [INFO]: OPLUS_CHG[CHG_WIRED]([oplus_wired_current_set][573]): vbus_changed=false, icl_changed=false
+[   34.630162] custom_upbound_gpu_freq_store: TP:1110_2(3703) limit gpu freq 0
+[   34.978001] custom_upbound_gpu_freq_store: TP:1110_1(3702) limit gpu freq 48
+[   39.981773] custom_upbound_gpu_freq_store: TP:1110_1(3702) limit gpu freq 48
+[   44.986163] custom_upbound_gpu_freq_store: TP:1110_1(3702) limit gpu freq 48
+[   49.998554] custom_upbound_gpu_freq_store: TP:1110_0(3701) limit gpu freq 48
+[   54.998476] custom_upbound_gpu_freq_store: TP:1110_2(3703) limit gpu freq 48
+[   60.006745] custom_upbound_gpu_freq_store: TP:1110_0(3701) limit gpu freq 48
+[   65.010195] custom_upbound_gpu_freq_store: TP:1110_1(3702) limit gpu freq 48
+[   67.221020] [GPU/GED][INFO]@get_gpu_slc_stat: [GPU_SLC]get_gpu_slc_stat null g_slc_stat

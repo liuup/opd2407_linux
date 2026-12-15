@@ -1,0 +1,80 @@
+/proc/gpueb:
+total 0
+-rw-rw---- 1 root root 0 2026-12-15 04:09 force_trigger_wdt
+-rw-rw---- 1 root root 0 2026-12-15 04:09 gpueb_dram_user_status
+-rw-rw---- 1 root root 0 2026-12-15 04:09 gpueb_status
+
+/proc/gpufreqv2:
+total 0
+-rw-rw---- 1 root root 0 2026-12-15 04:09 asensor_info
+-rw-rw---- 1 root root 0 2026-12-15 04:09 fix_custom_freq_volt
+-rw-rw---- 1 root root 0 2026-12-15 04:09 fix_target_opp_index
+-rw-rw---- 1 root root 0 2026-12-15 04:09 gpu_signed_opp_table
+-rw-rw-r-- 1 root root 0 2026-12-15 04:09 gpu_working_opp_table
+-rw-rw---- 1 root root 0 2026-12-15 04:09 gpufreq_status
+-rw-rw---- 1 root root 0 2026-12-15 04:09 limit_table
+-rw-rw---- 1 root root 0 2026-12-15 04:09 mfgsys_config
+-rw-rw---- 1 root root 0 2026-12-15 04:09 mfgsys_power_control
+
+/sys/kernel/ged:
+total 0
+drwxr-xr-x 2 root root 0 2026-12-15 04:09 gpu_debug
+drwxr-xr-x 2 root root 0 2026-12-15 04:09 gpu_tuner
+drwxr-xr-x 2 root root 0 2026-12-15 04:08 hal
+
+/sys/kernel/ged/gpu_debug:
+total 0
+-rw-rw---- 1 root root 4096 2026-12-15 04:09 gpu_debug_log
+
+/sys/kernel/ged/gpu_tuner:
+total 0
+-rw-rw---- 1 root root 4096 2026-12-15 04:09 custom_hint_set
+-rw-rw---- 1 root root 4096 2026-12-15 04:09 debug
+-r--r----- 1 root root 4096 2026-12-15 04:09 dump_status
+
+/sys/kernel/ged/hal:
+total 0
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 apo_force_hint
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 apo_lp_threshold_us
+-r--r----- 1 root   root   4096 2026-12-15 04:09 apo_status
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 apo_threshold_us
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 apo_wakeup_us
+-r--r----- 1 root   root   4096 2026-12-15 04:09 current_freqency
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 custom_boost_gpu_freq
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 custom_upbound_gpu_freq
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 dcs_adjust_fr_cnt
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 dcs_adjust_non_dcs_th
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 dcs_adjust_ratio_th
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 dcs_adjust_support
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 dcs_mode
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 dcs_stress
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 dvfs_async_ratio
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 dvfs_loading_mode
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 dvfs_margin_value
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 dvfs_workload_mode
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 early_force_fallback_policy
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 fallback_frequency_adjust
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 fallback_interval
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 fallback_timing
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 fallback_window_size
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 force_loading_base
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 frame_base_optimize
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 fw_idle
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 ged_fallback_tuning
+-r--r----- 1 root   root   4096 2026-12-15 04:09 ged_kpi
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 ged_log_level
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 gpu_boost_level
+-r--r----- 1 root   root   4096 2026-12-15 04:09 gpu_power_state
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 gpu_slc_policy
+-r--r----- 1 root   root   4096 2026-12-15 04:09 gpu_sum_loading
+-r--r----- 1 root   root   4096 2026-12-15 04:09 gpu_utilization
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 loading_base_dvfs_step
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 loading_stride_size
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 loading_window_size
+-r--r----- 1 root   root   4096 2026-12-15 04:09 oplus_frequency_limit
+-r--r----- 1 root   root   4096 2026-12-15 04:09 opp_logs
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 pre_fence_chk
+-r--r----- 1 root   root   4096 2026-12-15 04:09 previous_freqency
+-rw-rw---- 1 root   root   4096 2026-12-15 04:09 reduce_mips_dvfs
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 timer_base_dvfs_margin
+-rw-rw-r-- 1 system system 4096 2026-12-15 04:08 total_gpu_freq_level_count

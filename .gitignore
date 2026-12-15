@@ -64,3 +64,6 @@ scratch/nbdtest/nbd-attach
 scratch/*.orig
 scratch/*.pre*
 scratch/*.new
+
+# local switches
+scratch/auto_recover.pause
