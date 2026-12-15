@@ -269,3 +269,25 @@ Tablet: OPD2407 (MT6897), Android 15 on slot A (untouched). Linux boots from slo
   MAP="1:normal 2:right 3:inverted 0:left" (dev_orient 1 = landscape, 0 = portrait with the charging port down);
   OUTPUT=auto (None-1 on simpledrm, DSI-1 on mediatek-drm); xinput devices are addressed by id (name is ambiguous).
 - System language switched to English (`/etc/default/locale`, `/etc/locale.conf` LANG=en_US.UTF-8); zh_CN locale kept.
+
+## GPU (12-15) -- kernel side and Vulkan work, loaded by hand
+- Build: `tools/build_gpu_modules.sh` (kbase r44p1 OOT) + device modules with `kernel/device_modules.Kbuild`
+  (`obj-y += drivers/gpu/mediatek/`) and the GPU configs in `kernel/opd2407.config` (MTK_GPU_SUPPORT, GPUFREQ_V2,
+  SSPM v3, QOS, PBM, MDPM). DLPT / low-battery / battery-OC / GPU power throttling stay off: `pmic_lbat_service`
+  clashes with `opd_conn_stub` (`lbat_user_register`). `patches/0017` makes `register_dlpt_notify` `static inline`.
+  None of these configs touch vmlinux, so the boot image is unchanged.
+- Load order (`scratch/gpu/gpu_load_order.txt`, `scratch/gpu/gpu_load.sh`, modules in `/usr/local/lib/opd-gpu/modules/`):
+  mtk-mbox-mailbox, mtk_mdpm, mtk_pbm, sspm_v3, mtk_qos, gpueb, mtk_gpu_hal, mtk_gpufreq_wrapper, mtk_gpufreq_mt6897,
+  mtk_gpu_qos, ged, mali_prot_alloc, mali_mgm, mali_kbase.
+- `mtk-mbox-mailbox.ko` (tinysys mailbox) was never loaded on Linux, so `firmware:scmi` stayed in deferred probe and
+  `get_scmi_tinysys_info()` returned NULL: `sspm_v3` oopsed in `sspm_plt_init` (pstore 20261215_140421), and the
+  display chain logs `mminfra_check_scmi_status: tinfo is wrong`. With it loaded: "SCMI Protocol v1.0 'mtk:mtk'",
+  `scmi-tinysys` binds, SSPM / QOS IPIs work.
+- Result: gpueb probe and reserved memory identical to Android, `/proc/gpufreqv2` (65 working OPPs, GPUEB mode),
+  ged probe done, `mali 13000000.mali: Probed as mali0`, arch 11.8.10 r1p3. CSF firmware 0x2050000
+  (git_sha 9f6c2edb..., same as Android) boots on the first context (`scratch/gpu/mali_probe.py`); GPU powers off when idle.
+- User space: PanVK-kbase (VagnerSilva/panvk-g615 v3.0.0, glibc prebuilt, Mesa 27.0-devel) as
+  `/usr/local/lib/panvk/libvulkan_panfrost.so` + `/etc/vulkan/icd.d/panvk_g615.json`. `vulkaninfo`: Mali-G615 MC6,
+  Vulkan 1.4. `vkcube` on X11 renders correctly, ~2000 fps (500x500).
+- Open: autoload at boot, GPU stays at the lowest OPP (265 MHz, GED DVFS idle), kbase floods
+  `kbase_csf_cpu_queue_read_dump_req ... Status failed`, no GL (Zink) / desktop acceleration yet.

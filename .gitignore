@@ -58,6 +58,7 @@ rootfs/overlay/usr/lib/firmware/
 logs/
 *.log
 scratch/.cur_suspend_log
+scratch/.cur_gpu_log
 scratch/audio/*.wav
 scratch/shots/*.png
 scratch/nbdtest/nbd-attach
@@ -67,3 +68,4 @@ scratch/*.new
 
 # local switches
 scratch/auto_recover.pause
+scratch/gpu/panvk_*/

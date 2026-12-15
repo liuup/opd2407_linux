@@ -13,7 +13,7 @@ are the ones the scripts in `tools/` and `rootfs/` expect.
 |---|---|---|
 | `Image` (kernel + built-in initramfs) | OnePlus kernel tree + `patches/0001-0003` + `kernel/opd2407.config` + `initramfs/` | docker `kbuild` |
 | `boot_b` image | `Image.lz4` + stock `boot.img` header data (`tools/mkboot_v4.py`), spliced onto the stock `boot_b` AVB footer (`tools/splice_avb.py`) | Mac |
-| vendor kernel modules (`.ko`) | `kernel_device_modules-6.1` + `vendor/` trees + `patches/0004-0016` | docker `kbuild` |
+| vendor kernel modules (`.ko`) | `kernel_device_modules-6.1` + `vendor/` trees + `patches/0004-0017` | docker `kbuild` |
 | own modules (`opd_*.ko`) | `patches/opd_*.c` | docker `kbuild` (out of tree) |
 | `rootfs/debian.img` | Debian trixie + `rootfs/overlay/` | docker `rootfsbuild` (privileged) |
 
@@ -85,6 +85,7 @@ The other patches go to the module trees. Their headers are not uniform, so appl
 | 0013 | `kernel_device_modules-6.1/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.c` |
 | 0015 | `kernel_device_modules-6.1/drivers/misc/mediatek/scp/rv/scp_dvfs.c` |
 | 0016 | `kernel_device_modules-6.1/drivers/gpu/drm/panel/ktz8866.c` |
+| 0017 | `kernel_device_modules-6.1/drivers/misc/mediatek/power_throttling/mtk_dynamic_loading_throttling.h` |
 
 ## 4. Initramfs (built into the kernel)
 
@@ -123,7 +124,8 @@ python3 ../tools/mkboot_v4.py ../fwmeta/boot.img Image.lz4 empty boot_b_linux_vN
 
 ## 6. Kernel modules
 
-MTK device modules (incremental, log in `kbuild:/b/logs/devmods.log`):
+MTK device modules (incremental, log in `kbuild:/b/logs/devmods.log`). The top-level
+`kernel_device_modules-6.1/Kbuild` is a trimmed `obj-y` list: copy `kernel/device_modules.Kbuild` over it first.
 
 ```sh
 tools/build_device_modules.sh
@@ -145,6 +147,17 @@ Own modules (`patches/opd_*.c`) build out of tree, one directory each with `obj-
 make O=out2 ARCH=arm64 LLVM=1 LLVM_IAS=1 M=/b/extmod/<dir> modules
 ```
 
+GPU (Mali kbase r44p1 out of tree, after the device modules; log in `kbuild:/b/logs/gpu_kbase.log`):
+
+```sh
+tools/build_gpu_modules.sh
+```
+
+It builds `mali_mgm`, `mali_prot_alloc` and `mali_kbase_mt6897_r44` from
+`/b/vendor/mediatek/kernel_modules/gpu/gpu_mali/mali_avalon/mali-r44p1/drivers` with `BUILD_RULE=OOT`,
+`MTK_PLATFORM_VERSION=mt6897` and `KCFLAGS=-D__ANDROID_COMMON_KERNEL__`. The CSF firmware `mali_csffw.bin`
+comes from the stock vendor partition (`/usr/lib/firmware/`).
+
 Strip before installing (`llvm-strip --strip-debug`). Module CRC mismatches against the stock symbols can be checked
 with `tools/modcheck.py` and fixed with `tools/fix_modversion.py`.
 
@@ -155,6 +168,7 @@ Install locations in the rootfs (`rootfs/overlay/`):
 | general (Wi-Fi, BT, audio, battery, ...) | `/usr/lib/modules/6.1.128/extra/opd2407/` | `modules-load.d`, udev (`depmod -a 6.1.128`) |
 | display stack | `/usr/local/lib/opd-display/modules/` | `opd-display.service`, order in `load_order` |
 | sensor hub | `/usr/local/lib/opd-sensors/modules/` | `opd-sensors.service` |
+| GPU (SSPM, GPUEB, gpufreq, GED, kbase) | `/usr/local/lib/opd-gpu/modules/` | `scratch/gpu/gpu_load.sh` (manual for now) |
 
 Keep the display and sensor modules **out of** `/lib/modules` (symbol clashes after `depmod`, see `STATUS.md`).
 

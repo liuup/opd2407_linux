@@ -1,0 +1,14 @@
+mtk-mbox-mailbox
+mtk_mdpm
+mtk_pbm
+sspm_v3
+mtk_qos
+gpueb
+mtk_gpu_hal
+mtk_gpufreq_wrapper
+mtk_gpufreq_mt6897
+mtk_gpu_qos
+ged
+mali_prot_alloc_mt6897_r44
+mali_mgm_mt6897_r44
+mali_kbase_mt6897_r44
