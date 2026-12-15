@@ -1,5 +1,7 @@
 # Native Linux on the OnePlus OPD2407 tablet (MediaTek MT6897)
 
+![Debian 13 + XFCE on the OPD2407 (VNC view): Thunar, terminal with fastfetch](pics/desktop.png)
+
 Debian 13 (trixie) + XFCE running natively on the OPD2407 tablet, next to the stock Android 15.
 The Linux kernel is the vendor 6.1 GKI kernel with MediaTek/OPLUS vendor modules (plus patches and a few
 small drivers of our own); the root filesystem is served from a Mac over USB (NBD).
