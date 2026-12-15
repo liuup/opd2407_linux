@@ -1,0 +1,58 @@
+#!/bin/bash
+# Load the MT6897 GPU stack (SSPM, GPUEB, gpufreq, GED, Mali kbase r44p1) after the display chain.
+# Needs mtk-mbox-mailbox / tinysys-scmi / mtk_tinysys_ipi / emi ..., which opd-display.service loads.
+#
+# Crash guard as in opd-display-init: $PENDING is synced before loading and removed OK_DELAY seconds
+# after success; if it survives a boot, the previous attempt crashed and the GPU stays off until
+# $DISABLED is removed.  A clean shutdown (ExecStop) clears $PENDING.
+# /etc/opd-gpu.conf may set MODE=off, DVFS_LOADING_MODE (GED, default 0) and MAX_OPP.
+#
+# DVFS: GED's timer-based policy runs on its own once kbase is up. Android uses loading mode 5
+# (work-amount based, tuned for its frame-based KPI path); without frame hints it settles at
+# ~500-600 MHz under full load. Mode 0 (GPU active time) scales up to 1400 MHz and back down.
+# MAX_OPP caps the frequency (OPP index 0 = 1400 MHz ... 64 = 265 MHz, /proc/gpufreqv2/gpu_working_opp_table).
+D=/usr/local/lib/opd-gpu/modules   # not under /lib/modules: never autoloaded out of order
+ORDER=/usr/local/lib/opd-gpu/load_order
+STATE=/var/lib/opd-gpu
+PENDING=$STATE/pending
+DISABLED=$STATE/disabled
+OK_DELAY=${OPD_GPU_OK_DELAY:-60}
+MODE=on
+DVFS_LOADING_MODE=0
+MAX_OPP=0
+[ -r /etc/opd-gpu.conf ] && . /etc/opd-gpu.conf
+
+log() { echo "opd-gpu: $*"; echo "opd-gpu: $*" > /dev/kmsg 2>/dev/null; }
+syncf() { sync -f "$1" 2>/dev/null || sync; }
+
+mkdir -p $STATE
+if [ "$1" = stop ]; then rm -f $PENDING; syncf $STATE; exit 0; fi
+[ "$MODE" = off ] && { log "MODE=off in /etc/opd-gpu.conf"; exit 0; }
+[ -e $DISABLED ] && { log "disabled after a failed boot ($(cat $DISABLED)); rm $DISABLED to retry"; exit 0; }
+if [ -e $PENDING ]; then
+  echo "$(date '+%F %T') previous attempt ($(cat $PENDING)) did not survive" > $DISABLED
+  rm -f $PENDING; syncf $DISABLED
+  log "previous GPU bring-up crashed, GPU disabled"; exit 0
+fi
+grep -q '^tinysys_scmi ' /proc/modules && [ -d /sys/bus/scmi_protocol/drivers/scmi-tinysys ] &&
+  ls /sys/bus/scmi_protocol/drivers/scmi-tinysys | grep -q scmi_dev ||
+  { log "tinysys SCMI not bound (display chain missing?), not loading"; exit 0; }
+
+echo "boot $(cat /proc/sys/kernel/random/boot_id) $(date '+%F %T')" > $PENDING; syncf $PENDING
+while read -r m; do
+  m=${m%%#*}; m=${m// /}; [ -z "$m" ] && continue
+  grep -q "^${m//-/_} " /proc/modules && continue
+  if ! out=$(insmod $D/$m.ko 2>&1); then
+    case $out in *"File exists"*) continue ;; esac
+    rm -f $PENDING; syncf $STATE
+    log "insmod $m failed: $out"; exit 0
+  fi
+done < $ORDER
+[ -e /dev/mali0 ] || { rm -f $PENDING; syncf $STATE; log "no /dev/mali0"; exit 0; }
+H=/sys/kernel/ged/hal
+[ -n "$DVFS_LOADING_MODE" ] && echo "$DVFS_LOADING_MODE" > $H/dvfs_loading_mode 2>/dev/null
+[ -n "$MAX_OPP" ] && echo "$MAX_OPP" > $H/custom_upbound_gpu_freq 2>/dev/null
+log "GPU stack up, /dev/mali0 present (dvfs_loading_mode $(cat $H/dvfs_loading_mode 2>/dev/null), max opp $(cat $H/custom_upbound_gpu_freq 2>/dev/null))"
+systemd-run --quiet --unit=opd-gpu-ok --on-active=$OK_DELAY /bin/sh -c "rm -f $PENDING; sync" ||
+  log "could not schedule the crash-marker cleanup"
+exit 0

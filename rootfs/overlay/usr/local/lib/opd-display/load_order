@@ -1,6 +1,7 @@
 irq-dbg
 drm_display_helper
 drm_dma_helper
+mtk-mbox-mailbox
 tinysys-scmi
 iommu_debug
 vcp_status

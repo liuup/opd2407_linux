@@ -1,0 +1,14 @@
+[Unit]
+Description=OPD2407 GPU: load SSPM/GPUEB/gpufreq/GED and Mali kbase (/dev/mali0)
+After=opd-display.service
+Requires=opd-display.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/opd-gpu-init
+ExecStop=/usr/local/sbin/opd-gpu-init stop
+TimeoutStartSec=120
+
+[Install]
+WantedBy=graphical.target

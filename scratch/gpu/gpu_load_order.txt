@@ -1,4 +1,3 @@
-mtk-mbox-mailbox
 mtk_mdpm
 mtk_pbm
 sspm_v3

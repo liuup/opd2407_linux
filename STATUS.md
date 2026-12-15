@@ -270,7 +270,7 @@ Tablet: OPD2407 (MT6897), Android 15 on slot A (untouched). Linux boots from slo
   OUTPUT=auto (None-1 on simpledrm, DSI-1 on mediatek-drm); xinput devices are addressed by id (name is ambiguous).
 - System language switched to English (`/etc/default/locale`, `/etc/locale.conf` LANG=en_US.UTF-8); zh_CN locale kept.
 
-## GPU (12-15) -- kernel side and Vulkan work, loaded by hand
+## GPU (12-15) -- kernel side and Vulkan work, loaded at boot by opd-gpu.service
 - Build: `tools/build_gpu_modules.sh` (kbase r44p1 OOT) + device modules with `kernel/device_modules.Kbuild`
   (`obj-y += drivers/gpu/mediatek/`) and the GPU configs in `kernel/opd2407.config` (MTK_GPU_SUPPORT, GPUFREQ_V2,
   SSPM v3, QOS, PBM, MDPM). DLPT / low-battery / battery-OC / GPU power throttling stay off: `pmic_lbat_service`
@@ -289,5 +289,19 @@ Tablet: OPD2407 (MT6897), Android 15 on slot A (untouched). Linux boots from slo
 - User space: PanVK-kbase (VagnerSilva/panvk-g615 v3.0.0, glibc prebuilt, Mesa 27.0-devel) as
   `/usr/local/lib/panvk/libvulkan_panfrost.so` + `/etc/vulkan/icd.d/panvk_g615.json`. `vulkaninfo`: Mali-G615 MC6,
   Vulkan 1.4. `vkcube` on X11 renders correctly, ~2000 fps (500x500).
-- Open: autoload at boot, GPU stays at the lowest OPP (265 MHz, GED DVFS idle), kbase floods
-  `kbase_csf_cpu_queue_read_dump_req ... Status failed`, no GL (Zink) / desktop acceleration yet.
+- Boot: `mtk-mbox-mailbox` is now in the display chain (`opd-display/load_order`, before `tinysys-scmi`), so SCMI
+  binds at boot (also fixes `mminfra ... tinfo is wrong`). `opd-gpu.service` (`/usr/local/sbin/opd-gpu-init`, after
+  opd-display) loads `/usr/local/lib/opd-gpu/load_order` in ~1 s, with the same crash guard as opd-display
+  (`/var/lib/opd-gpu/{pending,disabled}`, `/etc/opd-gpu.conf` `MODE=off`).
+- DVFS: GED's timer-based policy (100 ms, `[GED_K] Timer kicked` in `/sys/kernel/debug/ged/logbufs/ged_dvfs_debug`)
+  works. GED tuning is identical to Android (loading mode 5, margin 530), but Android also gets frame hints (KPI);
+  with the timer only, mode 5 settles at 480-600 MHz under 98-100 % load (vkmark 1080p 635). opd-gpu-init sets
+  `dvfs_loading_mode=0` (GPU active time): full load -> 1400 MHz (vkmark 1080p ~1200, 2800x2000 600), idle -> GPU
+  powered off. 60 s full load at 1400 MHz: 55 -> 64 'C (GPUEB and soc_max), still rising slowly. No AP-side GPU
+  cooling device on Linux (THERMAL_AP limiter unused) -> `MAX_OPP` in `/etc/opd-gpu.conf` caps it if needed.
+  vkcube on X11 barely loads the GPU (presentation is a CPU copy). After boot GED skips its first 200 DVFS rounds
+  (`MTK_DEFER_DVFS_WORK_MS`/50 ms, counted only while the GPU is powered, 100 ms each): the first ~20 s of GPU
+  activity run at the lowest OPP.
+- `patches/0018`: kbase printed `kbase_csf_cpu_queue_read_dump_req ... Status failed` (dev_info) on every event read
+  from PanVK (~10/s) -> dev_dbg.
+- Open: no GL (Zink) / desktop acceleration yet; FW idle policy (Android: enabled via KPI) left off.

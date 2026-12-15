@@ -124,7 +124,7 @@ if [ -d /out/overlay ]; then
   chroot $R /bin/bash -euxc '
     update-alternatives --set regulatory.db /lib/firmware/regulatory.db-upstream || true
     depmod -a 6.1.128 || true
-    systemctl enable opd-nbd-watch opd-display opd-sensors opd-autobrightness opd-standby opd-powerd opd-tp-fw opd-wifi opd-bt-bridge opd-audio NetworkManager bluetooth
+    systemctl enable opd-nbd-watch opd-display opd-gpu opd-sensors opd-autobrightness opd-standby opd-powerd opd-tp-fw opd-wifi opd-bt-bridge opd-audio NetworkManager bluetooth
   '
 fi
 

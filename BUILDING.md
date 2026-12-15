@@ -13,7 +13,7 @@ are the ones the scripts in `tools/` and `rootfs/` expect.
 |---|---|---|
 | `Image` (kernel + built-in initramfs) | OnePlus kernel tree + `patches/0001-0003` + `kernel/opd2407.config` + `initramfs/` | docker `kbuild` |
 | `boot_b` image | `Image.lz4` + stock `boot.img` header data (`tools/mkboot_v4.py`), spliced onto the stock `boot_b` AVB footer (`tools/splice_avb.py`) | Mac |
-| vendor kernel modules (`.ko`) | `kernel_device_modules-6.1` + `vendor/` trees + `patches/0004-0017` | docker `kbuild` |
+| vendor kernel modules (`.ko`) | `kernel_device_modules-6.1` + `vendor/` trees + `patches/0004-0018` | docker `kbuild` |
 | own modules (`opd_*.ko`) | `patches/opd_*.c` | docker `kbuild` (out of tree) |
 | `rootfs/debian.img` | Debian trixie + `rootfs/overlay/` | docker `rootfsbuild` (privileged) |
 
@@ -153,7 +153,8 @@ GPU (Mali kbase r44p1 out of tree, after the device modules; log in `kbuild:/b/l
 tools/build_gpu_modules.sh
 ```
 
-It builds `mali_mgm`, `mali_prot_alloc` and `mali_kbase_mt6897_r44` from
+Apply `patches/0018` first (`patch -p1` in `.../mali-r44p1/drivers/gpu/arm/midgard`). It builds `mali_mgm`,
+`mali_prot_alloc` and `mali_kbase_mt6897_r44` from
 `/b/vendor/mediatek/kernel_modules/gpu/gpu_mali/mali_avalon/mali-r44p1/drivers` with `BUILD_RULE=OOT`,
 `MTK_PLATFORM_VERSION=mt6897` and `KCFLAGS=-D__ANDROID_COMMON_KERNEL__`. The CSF firmware `mali_csffw.bin`
 comes from the stock vendor partition (`/usr/lib/firmware/`).
@@ -168,7 +169,7 @@ Install locations in the rootfs (`rootfs/overlay/`):
 | general (Wi-Fi, BT, audio, battery, ...) | `/usr/lib/modules/6.1.128/extra/opd2407/` | `modules-load.d`, udev (`depmod -a 6.1.128`) |
 | display stack | `/usr/local/lib/opd-display/modules/` | `opd-display.service`, order in `load_order` |
 | sensor hub | `/usr/local/lib/opd-sensors/modules/` | `opd-sensors.service` |
-| GPU (SSPM, GPUEB, gpufreq, GED, kbase) | `/usr/local/lib/opd-gpu/modules/` | `scratch/gpu/gpu_load.sh` (manual for now) |
+| GPU (SSPM, GPUEB, gpufreq, GED, kbase) | `/usr/local/lib/opd-gpu/modules/` | `opd-gpu.service`, order in `load_order` |
 
 Keep the display and sensor modules **out of** `/lib/modules` (symbol clashes after `depmod`, see `STATUS.md`).
 

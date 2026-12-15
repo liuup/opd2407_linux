@@ -1,0 +1,11 @@
+--- a/csf/mali_kbase_csf_cpu_queue_debugfs.c
++++ b/csf/mali_kbase_csf_cpu_queue_debugfs.c
+@@ -73,7 +73,7 @@
+ 			   BASE_CSF_CPU_QUEUE_DUMP_ISSUED,
+ 			   BASE_CSF_CPU_QUEUE_DUMP_PENDING) !=
+ 		BASE_CSF_CPU_QUEUE_DUMP_ISSUED) {
+-		dev_info(kctx->kbdev->dev,"%s<%d>[dump_req_status] Status failed\n",__func__, __LINE__);
++		dev_dbg(kctx->kbdev->dev,"%s<%d>[dump_req_status] Status failed\n",__func__, __LINE__);
+ 		return false;
+ 	}
+ 	dev_info(kctx->kbdev->dev,"%s<%d>[dump_req_status] PENDING(%d)\n",__func__, __LINE__, BASE_CSF_CPU_QUEUE_DUMP_PENDING);
