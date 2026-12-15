@@ -1,0 +1,11 @@
+# OPD2407: OpenGL / GLES on the Mali-G615 through Zink (GL on Vulkan) + PanVK-kbase.
+# Xorg runs modesetting without glamor (no DRI3), so Zink presents through the Vulkan X11 WSI
+# (LIBGL_KOPPER_DRI2=1). Only when opd-gpu.service brought /dev/mali0 up; otherwise Mesa keeps llvmpipe.
+# Disable with ZINK=0 in /etc/opd-gpu.conf; per app: MESA_LOADER_DRIVER_OVERRIDE=llvmpipe <app>.
+ZINK=1
+[ -r /etc/opd-gpu.conf ] && . /etc/opd-gpu.conf
+if [ "$ZINK" = 1 ] && [ -e /dev/mali0 ]; then
+  MESA_LOADER_DRIVER_OVERRIDE=zink
+  LIBGL_KOPPER_DRI2=1
+  export MESA_LOADER_DRIVER_OVERRIDE LIBGL_KOPPER_DRI2
+fi

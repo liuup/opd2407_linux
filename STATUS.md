@@ -304,4 +304,12 @@ Tablet: OPD2407 (MT6897), Android 15 on slot A (untouched). Linux boots from slo
   activity run at the lowest OPP.
 - `patches/0018`: kbase printed `kbase_csf_cpu_queue_read_dump_req ... Status failed` (dev_info) on every event read
   from PanVK (~10/s) -> dev_dbg.
-- Open: no GL (Zink) / desktop acceleration yet; FW idle policy (Android: enabled via KPI) left off.
+- OpenGL (12-15): Debian's Mesa 25.0 Zink on top of PanVK -> OpenGL 4.6 core / GLES 3.2, "zink Vulkan 1.4(Mali-G615 MC6
+  (MESA_PANVK))", GLX and EGL (X11, device). Xorg modesetting has no glamor -> no DRI3, so Zink needs
+  `LIBGL_KOPPER_DRI2=1` (presents through PanVK's X11 WSI, a CPU copy). `/etc/X11/Xsession.d/45opd-gpu-zink` exports
+  `MESA_LOADER_DRIVER_OVERRIDE=zink LIBGL_KOPPER_DRI2=1` for the session when `/dev/mali0` exists (`ZINK=0` in
+  `/etc/opd-gpu.conf` turns it off). glmark2 800x600 subset: llvmpipe 147 -> Zink 689 (terrain 7 -> 223 fps);
+  full glmark2 1280x800: 563, all scenes pass, no kbase errors; most scenes cap at ~630 fps (presentation copy).
+  Firefox ESR runs with PanVK loaded in the parent process (WebRender on the GPU). xfwm4 compositing is off (no GL).
+- Open: zero-copy presentation (DRI3 / dma-buf between kbase and mediatek-drm), self-built Mesa instead of the
+  prebuilt PanVK; FW idle policy (Android: enabled via KPI) left off.
