@@ -1,0 +1,63 @@
+#!/bin/sh
+# OPD2407 suspend (s2idle) hook, run by systemd-sleep: $1 = pre|post, $2 = suspend|...
+# - the deep cpuidle states (cpuoff .. s2idle) need the MTK SPM/LPM firmware stack, which is not
+#   loaded: entering them from s2idle never returns (watchdog reset). Only WFI is left enabled
+#   while suspended; device suspend/resume itself works (RTC alarm and power key wake it up).
+# - the MTK hardware watchdog (mtk_wdt, petted by systemd) keeps counting in s2idle and resets the
+#   SoC ~30 s into the suspend: systemd releases it (RuntimeWatchdogSec=0) before and re-arms it after.
+# - the panel is put into DPMS off and the KTZ8866 backlight is switched off, restored on resume.
+#   On mediatek-drm the display MUST really be off when the devices suspend: with the CRTC still on,
+#   mtk_drm_sys_suspend -> drm_atomic_helper_suspend never returns (hang, no resume). Xorg switched DPMS back
+#   on by itself ~40 ms after the hook (input wake-up), so all X input devices are disabled while suspended
+#   and the hook waits until the connector reports DPMS Off. The other trigger was the PM core's VT switch
+#   (Xorg drops DRM master -> fbdev turns the panel on): opd_ktz8866_bl registers pm_vt_switch_required(false),
+#   and console_suspend must stay Y. On resume the panel must be on before bl_power is written (ENXIO otherwise).
+ST=/run/opd-sleep
+BL=/sys/class/backlight/opd-backlight
+WD() { op=$1; shift; busctl "$op" org.freedesktop.systemd1 /org/freedesktop/systemd1 org.freedesktop.systemd1.Manager RuntimeWatchdogUSec "$@"; }
+x() { DISPLAY=:0 XAUTHORITY=/var/run/lightdm/root/:0 timeout 5 xset "$@" 2>/dev/null; }
+xi() { DISPLAY=:0 XAUTHORITY=/var/run/lightdm/root/:0 timeout 5 xinput "$@" 2>/dev/null; }
+DPMS_SYS=$(ls /sys/class/drm/card*-DSI-1/dpms 2>/dev/null | head -1)
+case "$1" in
+pre)
+  mkdir -p $ST
+  # reaching a suspend means the display stack came up fine: clear opd-display's crash marker so a
+  # reset during the suspend is not mistaken for a display crash (which would force simpledrm)
+  rm -f /var/lib/opd-display/pending; sync
+  : > $ST/cpuidle
+  for f in /sys/devices/system/cpu/cpu*/cpuidle/state[1-9]/disable; do
+    [ -w "$f" ] || continue
+    echo "$f $(cat $f)" >> $ST/cpuidle
+    echo 1 > "$f"
+  done
+  WD get-property | awk '{print $2}' > $ST/watchdog_usec
+  # debugging: touch /run/opd-sleep-keep-wdt to leave the watchdog armed, so a hang in the suspend path ends in
+  # a warm watchdog reset that keeps the ramoops console (a long power-key press is a cold reset and loses it)
+  [ -e /run/opd-sleep-keep-wdt ] || WD set-property t 0
+  # slave pointer/keyboard devices that are enabled now (skip the XTEST virtual ones)
+  xi list --short | grep -v -i "xtest\|Virtual core" | sed -n 's/.*id=\([0-9]*\).*slave.*/\1/p' > $ST/xinput
+  while read -r id; do xi disable "$id"; done < $ST/xinput
+  [ -w $BL/bl_power ] && { cat $BL/bl_power > $ST/bl_power; echo 4 > $BL/bl_power; }
+  x dpms force off
+  if [ -n "$DPMS_SYS" ]; then
+    i=0
+    while [ "$(cat $DPMS_SYS)" != Off ] && [ $i -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
+    echo "opd-sleep: DPMS $(cat $DPMS_SYS) after ${i}00 ms" > /dev/kmsg
+  fi
+  ;;
+post)
+  v=$(cat $ST/watchdog_usec 2>/dev/null); WD set-property t "${v:-30000000}"
+  # panel (and with it the KTZ8866) first, then the backlight: while the panel is off the chip is unpowered
+  # and a bl_power write fails with ENXIO
+  x dpms force on
+  if [ -n "$DPMS_SYS" ]; then
+    i=0
+    while [ "$(cat $DPMS_SYS)" != On ] && [ $i -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
+  fi
+  [ -f $ST/bl_power ] && cat $ST/bl_power > $BL/bl_power
+  [ -f $ST/xinput ] && while read -r id; do xi enable "$id"; done < $ST/xinput
+  # keep runtime cpuidle as it was before the suspend
+  [ -f $ST/cpuidle ] && while read -r f v; do echo "$v" > "$f"; done < $ST/cpuidle
+  ;;
+esac
+exit 0

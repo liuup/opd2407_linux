@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Initialize MT6897 Connsys Wi-Fi (load NVRAM calibration + enable STA mode)."""
+import os
+import sys
+import time
+
+DEV = "/dev/wmtWifi"
+NVRAM = "/usr/lib/firmware/opd2407/WIFI.nvram"
+NVRAM_PAYLOAD_LEN = 6144
+
+
+def write_wmt(payload: bytes) -> None:
+    fd = os.open(DEV, os.O_WRONLY)
+    try:
+        n = os.write(fd, payload)
+        if n != len(payload):
+            raise OSError(f"short write to {DEV}: {n}/{len(payload)}")
+    finally:
+        os.close(fd)
+
+
+def main() -> int:
+    action = sys.argv[1] if len(sys.argv) > 1 else "on"
+    for _ in range(50):
+        if os.path.exists(DEV):
+            break
+        time.sleep(0.1)
+    if not os.path.exists(DEV):
+        print(f"opd-wifi-init: {DEV} not found", file=sys.stderr)
+        return 1
+
+    if action == "off":
+        write_wmt(b"0")
+        return 0
+
+    if os.path.exists(NVRAM):
+        with open(NVRAM, "rb") as f:
+            raw = f.read(NVRAM_PAYLOAD_LEN)
+        write_wmt(b"WR-BUF:NVRAM" + raw)
+        time.sleep(0.2)
+
+    write_wmt(b"1")
+    # Remove initramfs default route on usb0 (metric 0) so wlan0 DHCP default route wins.
+    # 192.168.7.1 (NBD/SSH/proxy) remains directly reachable via 192.168.7.0/24 dev usb0.
+    os.system("ip route del default via 192.168.7.1 dev usb0 2>/dev/null || true")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

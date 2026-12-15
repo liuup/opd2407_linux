@@ -1,0 +1,474 @@
+#!/usr/bin/python3
+"""opd-powerd: thermal + battery guard for OPD2407 (MT6897) native Linux.
+
+  * thermal: reads every LVTS zone; throttles by capping CPU cluster max
+    frequencies via mediatek-cpufreq-hw (falls back to big-core hotplug if
+    cpufreq is unavailable), restores with hysteresis, powers off on sustained
+    SoC >= 105 C. The LVTS hardware reset point (117 C) is armed at start by
+    writing the soc_max trip point (soc_temp_lvts programs the HW).
+  * battery: voltage / NTC temperature from the MT6375 AUXADC, USB input from
+    the MT6375 charger ADC; powers off on low voltage (unplugged) or a hot
+    battery.
+  * fuel gauge: opd_battery.ko reads the MT6375 coulomb counter / battery current;
+    the state of charge is coulomb counting anchored to the DT OCV profile
+    (IR-compensated at start, slowly re-anchored while the current is small,
+    100 % at end of charge) and persisted in /var/lib/opd-power/gauge. The result
+    is published as /sys/class/power_supply/battery (+ usb-in) for upower.
+
+Status: /run/opd-power/status (key=value), read by `opd-status`.
+"""
+import glob, os, signal, struct, subprocess, sys, time
+
+# ---- policy ----
+# Primary throttling (when cpufreq is present): (enter temp C, {policy: max_khz})
+CPUFREQ_LEVELS = [
+    (75.0, {'policy0': 2000000, 'policy4': 2400000, 'policy7': 2400000}),
+    (85.0, {'policy0': 1600000, 'policy4': 1800000, 'policy7': 1800000}),
+    (92.0, {'policy0': 1200000, 'policy4': 1200000, 'policy7': 1200000}),
+    (98.0, {'policy0':  800000, 'policy4':  600000, 'policy7':  600000}),
+]
+# Fallback throttling (if cpufreq policies are missing): (enter temp C, cpus offline)
+HOTPLUG_LEVELS = [
+    (85.0, [7]),
+    (90.0, [7, 6]),
+    (95.0, [7, 6, 5, 4]),
+]
+HYSTERESIS = 8.0
+SOC_POWEROFF = 105.0           # C, needs 2 consecutive samples
+LVTS_HW_RESET = 117000         # mC, hardware reset point programmed into LVTS
+BAT_TEMP_THROTTLE = 50.0       # C -> at least level 2
+BAT_TEMP_POWEROFF = 58.0
+VBAT_LOW = 3450                # mV, unplugged, 3 consecutive samples
+VBAT_CRIT = 3300               # mV, immediate
+VBUS_PRESENT = 4400            # mV
+PERIOD, PERIOD_HOT = 5.0, 2.0
+
+# ---- charging (MT6375 via opd_mt6375_chg.ko; battery NTC is NOT wired to the charger TS pin,
+#      so temperature-dependent charging (JEITA) is done here) ----
+CHG = '/sys/module/opd_mt6375_chg/parameters'
+AICR_MA = 500                  # USB input limit. 1500 made the Mac port drop the USB link (NBD root lost, 12-14); keep 500 while on NBD
+ICHG_BY_TEMP = [               # (battery temp lower bound C, charge current mA)
+    (45.0, 1000),
+    (10.0, 2000),
+    (0.0, 500),
+]
+CHG_OFF_COLD, CHG_OFF_HOT = 0.0, 50.0        # stop charging outside this window
+CHG_RESUME_LO, CHG_RESUME_HI = 2.0, 47.0      # resume only inside this window
+ICHG_NO_NTC = 500
+ICHG_WHEN_THROTTLED = 1000
+REAPPLY_EVERY = 60.0
+
+# ---- NTC (DT: rbat-pull-up-volt=1840, 10k NTC with 24k pull-up, mtk_battery_table.h) ----
+NTC_PULLUP_R, NTC_PULLUP_MV = 24000.0, 1840.0
+NTC_TABLE = [(-40, 195652), (-35, 148171), (-30, 113347), (-25, 87559), (-20, 68237),
+             (-15, 53650), (-10, 42506), (-5, 33892), (0, 27219), (5, 22021), (10, 17926),
+             (15, 14674), (20, 12081), (25, 10000), (30, 8315), (35, 6948), (40, 5834),
+             (45, 4917), (50, 4161), (55, 3535), (60, 3014)]
+
+STATUS_DIR = '/run/opd-power'
+GAUGE_DT = '/proc/device-tree/i2c@11f01000/mt6375@34/mtk-gauge'
+BAT = '/sys/module/opd_battery/parameters'
+GAUGE_STATE = '/var/lib/opd-power/gauge'
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def rd(path, default=None):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return default
+
+
+def wr(path, val):
+    try:
+        with open(path, 'w') as f:
+            f.write(str(val))
+        return True
+    except OSError as e:
+        log(f'write {path} failed: {e}')
+        return False
+
+
+def iio_dev(name_suffix):
+    for d in glob.glob('/sys/bus/iio/devices/iio:device*'):
+        if (rd(d + '/name') or '').endswith(name_suffix):
+            return d
+    return None
+
+
+def iio_mv(dev, chan):
+    """millivolts (or mA / C) = raw * scale (+offset) as the IIO ABI defines."""
+    if not dev:
+        return None
+    inp = rd(f'{dev}/in_{chan}_input')
+    if inp is not None:
+        return float(inp)
+    raw, scale = rd(f'{dev}/in_{chan}_raw'), rd(f'{dev}/in_{chan}_scale')
+    if raw is None or scale is None:
+        return None
+    off = float(rd(f'{dev}/in_{chan}_offset', '0'))
+    return (float(raw) + off) * float(scale)
+
+
+def ntc_temp(mv):
+    if mv is None or mv <= 0 or mv >= NTC_PULLUP_MV:
+        return None
+    r = NTC_PULLUP_R * mv / (NTC_PULLUP_MV - mv)
+    if r >= NTC_TABLE[0][1]:
+        return float(NTC_TABLE[0][0])
+    for (t1, r1), (t2, r2) in zip(NTC_TABLE, NTC_TABLE[1:]):
+        if r >= r2:
+            return t1 + (t2 - t1) * (r1 - r) / (r1 - r2)
+    return float(NTC_TABLE[-1][0])
+
+
+def load_ocv_profile():
+    """battery0-profile-t1 (25 C): rows of (q [0.1 mAh], ocv [0.1 mV], r [0.1 mOhm], ...); q grows as the
+    battery empties. -> [(mV, percent, ohm)], mV descending; full capacity = last q / 10 mAh"""
+    try:
+        raw = open(GAUGE_DT + '/battery0-profile-t1', 'rb').read()
+        cols = struct.unpack('>I', open(GAUGE_DT + '/battery0-profile-t1-col', 'rb').read())[0]
+    except OSError:
+        return None
+    v = struct.unpack('>%dI' % (len(raw) // 4), raw)
+    rows = [v[i:i + cols] for i in range(0, len(v) - cols + 1, cols)]
+    qmax = rows[-1][0] or 1
+    global FULL_MAH
+    FULL_MAH = qmax / 10.0
+    return [(r[1] / 10.0, 100.0 * (1 - r[0] / qmax), r[2] / 10000.0) for r in rows]
+
+
+FULL_MAH = 9479.0
+
+
+def soc_estimate(prof, mv):
+    if not prof or mv is None:
+        return None
+    if mv >= prof[0][0]:
+        return 100.0
+    for (v1, p1, _), (v2, p2, _) in zip(prof, prof[1:]):
+        if mv >= v2:
+            return p2 + (p1 - p2) * (mv - v2) / ((v1 - v2) or 1)
+    return 0.0
+
+
+def bat_r(prof, soc):
+    for v, p, r in prof:
+        if p <= soc:
+            return r
+    return prof[-1][2] if prof else 0.05
+
+
+class Gauge:
+    """coulomb counter (opd_battery car_uah) anchored to the OCV curve"""
+    REST_MA = 150          # re-anchor to the OCV estimate only below this average current
+    REST_GAIN = 0.004      # per sample (5 s) -> ~20 min time constant
+
+    def __init__(self, prof):
+        self.prof, self.soc, self.car, self.t = prof, None, None, None
+        self.iavg, self.saved = 0.0, 0.0
+
+    def ocv_soc(self, vbat, ibat):
+        if vbat is None or not self.prof:
+            return None
+        s = soc_estimate(self.prof, vbat)
+        ocv = vbat - (ibat or 0) * bat_r(self.prof, s)        # ibat mA, + = charging
+        return soc_estimate(self.prof, ocv)
+
+    def update(self, vbat, eoc):
+        car = rd(BAT + '/car_uah')
+        ibat = rd(BAT + '/ibat_ma')
+        if car is None:
+            return None, None
+        car, now = int(car), time.monotonic()
+        if self.car is not None and now > self.t:
+            self.iavg += 0.5 * ((car - self.car) / 1000.0 / ((now - self.t) / 3600.0) - self.iavg)
+        est = self.ocv_soc(vbat, self.iavg if self.car is not None else int(ibat or 0))
+        if self.soc is None:
+            self.soc = est
+            try:
+                s_soc, s_car = (float(x) for x in open(GAUGE_STATE).read().split()[:2])
+                cand = s_soc + (car - s_car) / 10.0 / FULL_MAH
+                if est is None or abs(cand - est) < 15:
+                    self.soc = cand
+                log(f'gauge: saved {s_soc:.1f}% -> {cand:.1f}%, OCV estimate {est}, using {self.soc}')
+            except (OSError, ValueError):
+                log(f'gauge: no saved state, OCV estimate {est}')
+        elif self.soc is not None:
+            self.soc += (car - self.car) / 10.0 / FULL_MAH
+            if est is not None and abs(self.iavg) < self.REST_MA:
+                self.soc += self.REST_GAIN * (est - self.soc)
+            if eoc:
+                self.soc = 100.0
+        self.car, self.t = car, now
+        if self.soc is not None:
+            self.soc = min(100.0, max(0.0, self.soc))
+            if now - self.saved > 300:
+                self.save()
+        return self.soc, self.iavg
+
+    def save(self):
+        if self.soc is None or self.car is None:
+            return
+        try:
+            os.makedirs(os.path.dirname(GAUGE_STATE), exist_ok=True)
+            with open(GAUGE_STATE + '.tmp', 'w') as f:
+                f.write(f'{self.soc:.3f} {self.car}\n')
+            os.replace(GAUGE_STATE + '.tmp', GAUGE_STATE)
+            self.saved = time.monotonic()
+        except OSError as e:
+            log(f'gauge: save failed: {e}')
+
+
+def publish(soc, vbat, tbat, plugged, chg_on, chg_state, iavg):
+    if not os.path.isdir(BAT):
+        return
+    if plugged and (chg_state in ('done', 'end-of-charge') or (soc is not None and soc >= 99.5 and abs(iavg) < 50)):
+        st = 4
+    elif plugged and chg_on and iavg > -20:
+        st = 1
+    elif plugged:
+        st = 3
+    else:
+        st = 2
+    vals = {'online': int(plugged), 'status': st, 'full_mah': int(FULL_MAH), 'iavg_ma': int(round(iavg))}
+    if soc is not None:
+        vals['capacity'] = int(round(soc))
+    if vbat is not None:
+        vals['voltage_mv'] = int(vbat)
+    if tbat is not None:
+        vals['temp_dc'] = int(tbat * 10)
+    for k, v in vals.items():
+        if rd(f'{BAT}/{k}') != str(v):
+            wr(f'{BAT}/{k}', v)
+
+
+def zones():
+    out = {}
+    for z in glob.glob('/sys/class/thermal/thermal_zone*'):
+        t, ty = rd(z + '/temp'), rd(z + '/type')
+        if t is None or ty is None:
+            continue
+        try:
+            c = int(t) / 1000.0
+        except ValueError:
+            continue
+        if c > -100:                      # powered-down domains read -274 C
+            out[ty] = c
+    return out
+
+
+def cpufreq_policies():
+    return sorted(glob.glob('/sys/devices/system/cpu/cpufreq/policy[0-9]*'),
+                  key=lambda p: int(os.path.basename(p).replace('policy', '')))
+
+
+def set_freq_caps(caps):
+    """Apply {policy_name: max_khz} caps, or restore cpuinfo_max_freq if caps is empty."""
+    for p in cpufreq_policies():
+        name = os.path.basename(p)
+        hw_max = rd(p + '/cpuinfo_max_freq')
+        hw_min = rd(p + '/cpuinfo_min_freq')
+        if not hw_max:
+            continue
+        target = int(hw_max)
+        if caps and name in caps:
+            target = min(target, caps[name])
+        if hw_min:
+            target = max(target, int(hw_min))
+        if rd(p + '/scaling_max_freq') != str(target):
+            wr(p + '/scaling_max_freq', target)
+
+
+def cpufreq_summary():
+    pols = cpufreq_policies()
+    if not pols:
+        return 'n/a', 'none'
+    parts = []
+    gov = rd(pols[0] + '/scaling_governor', '?')
+    for p in pols:
+        idx = os.path.basename(p).replace('policy', '')
+        cur = rd(p + '/scaling_cur_freq')
+        mx = rd(p + '/scaling_max_freq')
+        if cur and mx:
+            parts.append(f'p{idx}={int(cur)//1000}/{int(mx)//1000}')
+    return (' '.join(parts) + ' MHz') if parts else 'n/a', gov
+
+
+def set_offline(cpus):
+    want = set(cpus)
+    for p in sorted(glob.glob('/sys/devices/system/cpu/cpu[1-9]*/online')):
+        n = int(p.split('/cpu')[-1].split('/')[0])
+        if n < 4:
+            continue                      # never touch the little cores
+        target = '0' if n in want else '1'
+        if rd(p) != target:
+            wr(p, target)
+
+
+def arm_hw_reset():
+    for z in glob.glob('/sys/class/thermal/thermal_zone*'):
+        if rd(z + '/type') == 'soc_max':
+            # always write: the driver only programs the LVTS HW reset point on a trip update
+            if wr(z + '/trip_point_0_temp', LVTS_HW_RESET):
+                log(f'LVTS hardware reset armed at {LVTS_HW_RESET // 1000} C')
+                return True
+            return False
+    return False
+
+
+def poweroff(reason):
+    log(f'POWEROFF: {reason}')
+    subprocess.call(['wall', f'opd-powerd: powering off: {reason}'])
+    subprocess.call(['systemctl', 'poweroff'])
+    time.sleep(60)
+    subprocess.call(['systemctl', 'poweroff', '--force'])
+
+
+def charge_policy(tbat, level, chg_on):
+    """-> (charging enabled, ichg mA)"""
+    if tbat is None:
+        return True, ICHG_NO_NTC
+    if chg_on:
+        if tbat < CHG_OFF_COLD or tbat >= CHG_OFF_HOT:
+            return False, ICHG_BY_TEMP[-1][1]
+    elif not (CHG_RESUME_LO <= tbat <= CHG_RESUME_HI):
+        return False, ICHG_BY_TEMP[-1][1]
+    ichg = ICHG_BY_TEMP[-1][1]
+    for t_lo, ma in ICHG_BY_TEMP:
+        if tbat >= t_lo:
+            ichg = ma
+            break
+    if level >= 2:
+        ichg = min(ichg, ICHG_WHEN_THROTTLED)
+    return True, ichg
+
+
+def apply_charger(want_on, ichg, force):
+    """write only what differs from the hardware (or everything when force)."""
+    if not os.path.isdir(CHG):
+        return None
+    cur = {k: rd(f'{CHG}/{k}') for k in ('chg_en', 'aicr_ma', 'ichg_ma')}
+    want = {'chg_en': '1' if want_on else '0', 'aicr_ma': str(AICR_MA), 'ichg_ma': str(ichg)}
+    for k, v in want.items():
+        if force or cur.get(k) != v:
+            if cur.get(k) != v:
+                log(f'charger {k}: {cur.get(k)} -> {v}')
+            wr(f'{CHG}/{k}', v)
+    return rd(f'{CHG}/state', '').split(' ')[0] or None
+
+
+def main():
+    os.makedirs(STATUS_DIR, exist_ok=True)
+    prof = load_ocv_profile()
+    gauge = Gauge(prof)
+    signal.signal(signal.SIGTERM, lambda *a: (gauge.save(), sys.exit(0)))
+    armed = False
+    level = 0
+    hot_count = low_count = 0
+    chg_on, last_apply = True, 0.0
+    chg_state = None
+    log(f'opd-powerd started, OCV profile {"loaded" if prof else "missing"}')
+    while True:
+        if not armed:
+            armed = arm_hw_reset()
+        z = zones()
+        cpu = {k: v for k, v in z.items() if k.startswith(('cpu', 'soc'))}
+        tmax = max(cpu.values()) if cpu else None
+        hottest = max(cpu, key=cpu.get) if cpu else '-'
+
+        aux = iio_dev(':auxadc')
+        chg = iio_dev(':adc')
+        vbat = iio_mv(aux, 'voltage0') or ((iio_mv(chg, 'voltage4') or 0) / 1000.0 or None)
+        tbat = ntc_temp(iio_mv(aux, 'voltage1'))
+        # mt6375-adc reports scale in uV/uA per LSB (not the IIO mV/mA convention)
+        vbus = (iio_mv(chg, 'voltage1') or 0) / 1000.0 if chg else None
+        ibus = (iio_mv(chg, 'current5') or 0) / 1000.0 if chg else None
+        tjc = iio_mv(chg, 'temp8')
+        plugged = vbus is not None and vbus >= VBUS_PRESENT
+        soc_v = soc_estimate(prof, vbat)
+        soc, iavg = gauge.update(vbat, chg_state in ('done', 'end-of-charge'))
+        if soc is None:
+            soc = soc_v
+
+        # --- thermal throttling with hysteresis (cpufreq preferred, hotplug fallback) ---
+        use_cpufreq = bool(cpufreq_policies())
+        levels = CPUFREQ_LEVELS if use_cpufreq else HOTPLUG_LEVELS
+        if level > len(levels):
+            level = len(levels)
+        want = 0
+        if tmax is not None:
+            for i, (t_in, _) in enumerate(levels, 1):
+                if tmax >= t_in:
+                    want = i
+            if want < level and tmax > levels[level - 1][0] - HYSTERESIS:
+                want = level                       # stay until cooled by HYSTERESIS
+        if tbat is not None and tbat >= BAT_TEMP_THROTTLE:
+            want = max(want, 2)
+        if want != level:
+            mode = 'cpufreq' if use_cpufreq else 'hotplug'
+            log(f'throttle ({mode}) level {level} -> {want} (max {tmax:.1f} C at {hottest}, battery {tbat})')
+            level = want
+        if use_cpufreq:
+            set_offline([])
+            set_freq_caps(levels[level - 1][1] if level else {})
+        else:
+            set_offline(levels[level - 1][1] if level else [])
+
+        # --- charging (software JEITA) ---
+        chg_on, ichg = charge_policy(tbat, level, chg_on)
+        now = time.monotonic()
+        chg_state = apply_charger(chg_on, ichg, force=(now - last_apply) >= REAPPLY_EVERY)
+        if (now - last_apply) >= REAPPLY_EVERY:
+            last_apply = now
+
+        # --- emergency conditions ---
+        hot_count = hot_count + 1 if (tmax is not None and tmax >= SOC_POWEROFF) else 0
+        if hot_count >= 2:
+            poweroff(f'SoC {tmax:.1f} C at {hottest}')
+        if tbat is not None and tbat >= BAT_TEMP_POWEROFF:
+            poweroff(f'battery {tbat:.1f} C')
+        if vbat is not None and vbat < VBAT_CRIT:
+            poweroff(f'battery {vbat:.0f} mV (critical)')
+        low_count = low_count + 1 if (vbat is not None and vbat < VBAT_LOW and not plugged) else 0
+        if low_count >= 3:
+            poweroff(f'battery {vbat:.0f} mV, not charging')
+
+        def f(x, fmt):
+            return 'n/a' if x is None else format(x, fmt)
+        freqs_str, gov_str = cpufreq_summary()
+        status = {
+            'cpu_max_c': f(tmax, '.1f'), 'cpu_hottest': hottest,
+            'throttle_level': level, 'throttle_mode': 'cpufreq' if use_cpufreq else 'hotplug',
+            'cpus_online': rd('/sys/devices/system/cpu/online', '?'),
+            'cpu_freqs': freqs_str, 'cpu_governor': gov_str,
+            'battery_mv': f(vbat, '.0f'), 'battery_temp_c': f(tbat, '.1f'),
+            'battery_percent': f(soc, '.1f'), 'battery_percent_voltage': f(soc_v, '.0f'),
+            'battery_ma_avg': f(iavg, '.0f'),
+            'usb_in_mv': f(vbus, '.0f'), 'usb_in_ma': f(ibus, '.0f'), 'usb_plugged': int(plugged),
+            'charger_ic_temp_c': f(tjc, '.0f'),
+            'charger_state': chg_state or 'n/a',
+            'charge_enabled': int(chg_on), 'charge_ma': ichg if chg_on else 0, 'input_limit_ma': AICR_MA,
+            'lvts_hw_reset_c': LVTS_HW_RESET // 1000 if armed else 'not armed',
+            'updated': time.strftime('%Y-%m-%d %H:%M:%S'),
+        }
+        tmp = STATUS_DIR + '/status.tmp'
+        with open(tmp, 'w') as fh:
+            fh.write(''.join(f'{k}="{v}"\n' for k, v in status.items()))
+        os.replace(tmp, STATUS_DIR + '/status')
+        publish(soc, vbat, tbat, plugged, chg_on, chg_state, iavg or 0.0)
+
+        time.sleep(PERIOD_HOT if level or (tmax or 0) >= levels[0][0] - 5 else PERIOD)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except KeyboardInterrupt:
+        set_freq_caps({})
+        set_offline([])
+        sys.exit(0)

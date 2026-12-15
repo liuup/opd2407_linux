@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Brightness
+Name[zh_CN]=亮度
+Comment=Screen brightness and auto-brightness
+Comment[zh_CN]=屏幕亮度和自动亮度
+Exec=opd-brightness
+Icon=display-brightness-symbolic
+Categories=Settings;HardwareSettings;
+Terminal=false

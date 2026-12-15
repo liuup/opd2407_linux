@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""OPD2407 automatic backlight from the sensor-hub ambient light sensor (stk3b6x, hf_manager type 5, lux).
+
+curve: f = clamp(BASE + SLOPE*log10(1+lux), FMIN, 1); raw = MAX * f**GAMMA * bias
+- lux is smoothed in the log domain; the backlight only moves when the target changes by > 6 %, in a short ramp
+- a manual change (XFCE brightness keys / slider) is kept as a bias relative to the current target, so the
+  adjustment follows later light changes at the user's preferred level
+- does nothing while the backlight is off (bl_power != 0 or brightness 0)
+- paused while /var/lib/opd-autobrightness/off exists (switch in `opd-brightness`, group video may create it)
+Config /etc/opd-autobrightness.conf (KEY=VALUE): BASE SLOPE FMIN GAMMA
+"""
+import math, os, re, select, struct, time
+
+BL = '/sys/class/backlight/opd-backlight'
+STATE = '/var/lib/opd-autobrightness'
+OFF = STATE + '/off'
+cfg = {'BASE': 0.25, 'SLOPE': 0.22, 'FMIN': 0.18, 'GAMMA': 1.8}
+if os.path.exists('/etc/opd-autobrightness.conf'):
+    for line in open('/etc/opd-autobrightness.conf'):
+        m = re.match(r'\s*(\w+)=["\']?([0-9.]+)', line)
+        if m and m.group(1) in cfg:
+            cfg[m.group(1)] = float(m.group(2))
+
+def rd(name):
+    with open(f'{BL}/{name}') as f:
+        return int(f.read())
+
+def wr(v):
+    with open(f'{BL}/brightness', 'w') as f:
+        f.write(str(int(v)))
+
+MAXB = rd('max_brightness')
+
+def target(lux):
+    f = min(1.0, max(cfg['FMIN'], cfg['BASE'] + cfg['SLOPE'] * math.log10(1 + max(lux, 0))))
+    return MAXB * f ** cfg['GAMMA']
+
+EV = struct.Struct('<qBBBx16i')
+def cmd(action, delay_ns=0):
+    return struct.pack('<BBBx', 5, action, 16) + struct.pack('<qq', delay_ns, 0).ljust(48, b'\0')
+
+def main():
+    os.makedirs(STATE, exist_ok=True)
+    try:
+        import grp
+        os.chown(STATE, 0, grp.getgrnam('video').gr_gid)
+        os.chmod(STATE, 0o2775)
+    except (KeyError, OSError):
+        pass
+    fd = os.open('/dev/hf_manager', os.O_RDWR)
+    os.write(fd, cmd(1, 500_000_000))
+    loglux = None; bias = 1.0; last_set = rd('brightness'); last_t = 0
+    try:
+        while True:
+            r, _, _ = select.select([fd], [], [], 2)
+            if r:
+                buf = os.read(fd, EV.size * 16)
+                for off in range(0, len(buf) - EV.size + 1, EV.size):
+                    _, typ, _, act, *w = EV.unpack_from(buf, off)
+                    if typ == 5 and act == 0:
+                        l = math.log10(1 + max(w[0], 0))
+                        loglux = l if loglux is None else loglux + 0.3 * (l - loglux)
+            if loglux is None:
+                continue
+            try:
+                cur = rd('brightness'); off = rd('bl_power')
+            except OSError:
+                continue
+            if off or cur == 0:
+                continue
+            if os.path.exists(OFF):              # auto-brightness switched off by the user
+                last_set = cur
+                continue
+            base = target(10 ** loglux - 1)
+            if abs(cur - last_set) > 2:          # somebody else changed it: remember their preference
+                bias = min(4.0, max(0.25, cur / max(base, 1)))
+                last_set = cur
+                print(f'manual brightness {cur}, bias {bias:.2f}', flush=True)
+                continue
+            want = min(MAXB, max(1, base * bias))
+            if abs(want - cur) / max(cur, 1) < 0.06 or time.monotonic() - last_t < 1:
+                continue
+            steps = 8
+            for i in range(1, steps + 1):
+                v = round(cur + (want - cur) * i / steps)
+                wr(v); time.sleep(0.04)
+            last_set = round(want); last_t = time.monotonic()
+            print(f'lux {10 ** loglux - 1:.0f} -> brightness {last_set}', flush=True)
+    finally:
+        os.write(fd, cmd(0))
+
+if __name__ == '__main__':
+    main()

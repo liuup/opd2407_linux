@@ -1,0 +1,12 @@
+[Unit]
+Description=OPD2407 SCP sensor hub (accelerometer, gyro, magnetometer, light)
+After=systemd-modules-load.service local-fs.target opd-display.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/opd-sensors-init
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

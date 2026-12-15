@@ -1,0 +1,31 @@
+#!/bin/bash
+# OPD2407 speaker path: DL0 (PCM hw:0,0 "Playback_1") -> I2SOUT4 (4 slots: L R L R) -> 4x AW882xx.
+# Microphones: MT6368 AIN0 (mic 1) / AIN2 (mic 2), DCC analog -> PGA -> ADC L/R -> MTKAIF MISO0/1
+# -> AFE ADDA_UL_CH1/2 -> UL1 (PCM hw:0,14 "Capture_2"); needs the MT6685 audio clock (patch 0014).
+# The amps run without the Android DSP speaker protection, so their gain is capped by AMP_ATTN
+# (1/8 dB units: 48 = -6 dB, 720 = mute). Software volume (PipeWire) sits on top of this.
+AMP_ATTN=${AMP_ATTN:-48}
+for i in $(seq 1 30); do grep -q mt6897mt6368 /proc/asound/cards 2>/dev/null && break; sleep 1; done
+grep -q mt6897mt6368 /proc/asound/cards || { echo "no mt6897-mt6368 card"; exit 1; }
+a() { amixer -q -c mt6897mt6368 cset name="$1" "$2" || echo "cset failed: $1 = $2"; }
+a "I2SOUT4_CH1 DL0_CH1" on
+a "I2SOUT4_CH2 DL0_CH2" on
+a "I2SOUT4_CH3 DL0_CH1" on
+a "I2SOUT4_CH4 DL0_CH2" on
+a I2SOUT4_CH_NUM 4CH
+for i in 0 1 2 3; do
+  a aw_dev_${i}_volume "$AMP_ATTN"
+  a aw_dev_${i}_switch Enable
+done
+# mic routing (DAPM powers it only while a capture stream is open). PGA 0..4; 3 is a moderate gain
+a "UL1_CH1 ADDA_UL_CH1" on
+a "UL1_CH2 ADDA_UL_CH2" on
+a ADC_L_Mux "Left Preamplifier"
+a PGA_L_Mux AIN0
+a ADC_R_Mux "Right Preamplifier"
+a PGA_R_Mux AIN2
+a MISO0_MUX UL1_CH1
+a MISO1_MUX UL1_CH2
+a "PGA1 Volume" "${MIC_PGA:-3}"
+a "PGA2 Volume" "${MIC_PGA:-3}"
+echo "speaker path ready (amp attenuation $AMP_ATTN/8 dB), mics on hw:0,14 (PGA ${MIC_PGA:-3})"

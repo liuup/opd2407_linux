@@ -1,0 +1,9 @@
+// OPD2407: let the desktop user (group sudo) toggle auto-rotation without a password
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "opd-autorotate.service" &&
+        (action.lookup("verb") == "start" || action.lookup("verb") == "stop") &&
+        subject.isInGroup("sudo")) {
+        return polkit.Result.YES;
+    }
+});

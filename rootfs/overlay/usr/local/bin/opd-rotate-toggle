@@ -1,0 +1,7 @@
+#!/bin/sh
+# desktop icon "Auto Rotate": start/stop opd-autorotate.service (polkit rule 50-opd2407.rules allows it)
+if systemctl is-active -q opd-autorotate; then
+  systemctl stop opd-autorotate && notify-send -t 3000 "Auto rotate" "off" 2>/dev/null
+else
+  systemctl start opd-autorotate && notify-send -t 3000 "Auto rotate" "on -- turn the tablet" 2>/dev/null
+fi

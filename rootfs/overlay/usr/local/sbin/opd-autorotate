@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""OPD2407 auto-rotation: follow the sensor hub's device-orientation sensor (type 27, values 0-3) and rotate
+the X screen (xrandr) plus the touchscreen/stylus coordinate matrices to match.
+
+Config /etc/opd-autorotate.conf (shell-style KEY=VALUE):
+  MAP="0:normal 1:left 2:inverted 3:right"   dev_orient value -> xrandr rotation (verify on the device!)
+  OUTPUT=auto        (xrandr output; auto = the first connected one: DSI-1 on mediatek-drm, None-1 on simpledrm)
+"""
+import os, re, select, struct, subprocess, sys, time
+
+CONF = '/etc/opd-autorotate.conf'
+cfg = {'MAP': '0:normal 1:left 2:inverted 3:right', 'OUTPUT': 'auto'}
+if os.path.exists(CONF):
+    for line in open(CONF):
+        m = re.match(r'\s*(\w+)=["\']?([^"\'#]*)["\']?', line)
+        if m:
+            cfg[m.group(1)] = m.group(2).strip()
+MAP = dict(kv.split(':') for kv in cfg['MAP'].split())
+ENV = dict(os.environ, DISPLAY=':0', XAUTHORITY='/var/run/lightdm/root/:0')
+
+# base touch matrix (panel digitizer is portrait, the screen is landscape): see 30-touchscreen.conf
+BASE = [[0, 1, 0], [-1, 0, 1], [0, 0, 1]]
+ROT = {'normal': [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+       'left': [[0, -1, 1], [1, 0, 0], [0, 0, 1]],
+       'inverted': [[-1, 0, 1], [0, -1, 1], [0, 0, 1]],
+       'right': [[0, 1, 0], [-1, 0, 1], [0, 0, 1]]}
+
+def mul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+def touch_devices():
+    """xinput ids of the touchscreen/stylus pointer devices (names are ambiguous: touchpanel exists as
+    pointer and keyboard)"""
+    out = subprocess.run(['xinput', 'list'], env=ENV, capture_output=True, text=True).stdout
+    ids = []
+    for line in out.splitlines():
+        m = re.search(r'(touchpanel\S*)\s+id=(\d+)\s+\[(.*?)\]', line)
+        if m and 'kpd' not in m.group(1) and 'keyboard' not in m.group(3):
+            ids.append(m.group(2))
+    return ids
+
+def output():
+    if cfg['OUTPUT'] != 'auto':
+        return cfg['OUTPUT']
+    out = subprocess.run(['xrandr'], env=ENV, capture_output=True, text=True).stdout
+    m = re.search(r'^(\S+) connected', out, re.M)
+    return m.group(1) if m else 'DSI-1'
+
+def apply(rot):
+    subprocess.run(['xrandr', '--output', output(), '--rotate', rot], env=ENV)
+    m = mul(ROT[rot], BASE)
+    vals = [str(v) for row in m for v in row]
+    for dev in touch_devices():
+        subprocess.run(['xinput', 'set-prop', dev, 'Coordinate Transformation Matrix'] + vals, env=ENV)
+    print(f'rotation -> {rot}', flush=True)
+
+EV = struct.Struct('<qBBBx16i')
+def cmd(action, delay_ns=0):
+    return struct.pack('<BBBx', 27, action, 16) + struct.pack('<qq', delay_ns, 0).ljust(48, b'\0')
+
+def main():
+    while not os.path.exists(ENV['XAUTHORITY']):
+        time.sleep(2)
+    fd = os.open('/dev/hf_manager', os.O_RDWR)
+    os.write(fd, cmd(1, 200_000_000))
+    current = None
+    try:
+        while True:
+            r, _, _ = select.select([fd], [], [], 30)
+            if not r:
+                continue
+            buf = os.read(fd, EV.size * 16)
+            for off in range(0, len(buf) - EV.size + 1, EV.size):
+                _, typ, _, act, *w = EV.unpack_from(buf, off)
+                if typ != 27 or act != 0:
+                    continue
+                rot = MAP.get(str(w[0]))
+                if rot and rot != current:
+                    apply(rot)
+                    current = rot
+    finally:
+        os.write(fd, cmd(0))
+
+if __name__ == '__main__':
+    sys.exit(main())

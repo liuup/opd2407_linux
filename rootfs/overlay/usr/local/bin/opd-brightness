@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""OPD2407 brightness slider (panel launcher "Brightness").
+  opd-brightness            GTK window: slider + auto-brightness switch
+  opd-brightness 40         set 40 %   (also +10 / -10)
+The slider is perceptual (raw = max * (pct/100)^2). With auto-brightness on, a manual setting is
+kept as an offset to the ambient-light curve; switching auto off (file /var/lib/opd-autobrightness/off)
+makes the daemon leave the backlight alone."""
+import os, sys
+BL = '/sys/class/backlight/opd-backlight'
+OFF = '/var/lib/opd-autobrightness/off'
+
+def rd(n):
+    with open(f'{BL}/{n}') as f:
+        return int(f.read())
+
+MAX = rd('max_brightness')
+
+def get_pct():
+    return round(100 * (rd('brightness') / MAX) ** 0.5)
+
+def set_pct(p):
+    p = max(1, min(100, p))
+    with open(f'{BL}/brightness', 'w') as f:
+        f.write(str(max(1, round(MAX * (p / 100) ** 2))))
+
+if len(sys.argv) > 1:
+    a = sys.argv[1]
+    set_pct(get_pct() + int(a) if a[0] in '+-' else int(a))
+    sys.exit(0)
+
+import gi
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, GLib
+
+win = Gtk.Window(title='Brightness')
+win.set_default_size(520, -1)
+win.set_position(Gtk.WindowPosition.MOUSE)
+win.set_keep_above(True)
+box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin=12)
+scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 100, 1)
+scale.set_value(get_pct())
+scale.set_value_pos(Gtk.PositionType.RIGHT)
+busy = [False]
+def on_scale(s):
+    if not busy[0]:
+        set_pct(int(s.get_value()))
+scale.connect('value-changed', on_scale)
+auto = Gtk.CheckButton(label='Auto brightness (ambient light)')
+auto.set_active(not os.path.exists(OFF))
+def on_auto(b):
+    try:
+        if b.get_active():
+            os.path.exists(OFF) and os.remove(OFF)
+        else:
+            open(OFF, 'w').close()
+    except OSError as e:
+        b.set_label(f'Auto brightness: cannot switch ({e.strerror})')
+auto.connect('toggled', on_auto)
+close = Gtk.Button(label='Close')
+close.connect('clicked', Gtk.main_quit)
+box.pack_start(scale, False, False, 0)
+hb = Gtk.Box(spacing=8)
+hb.pack_start(auto, True, True, 0)
+hb.pack_end(close, False, False, 0)
+box.pack_start(hb, False, False, 0)
+win.add(box)
+win.connect('destroy', Gtk.main_quit)
+def refresh():                       # follow changes made by the auto-brightness daemon
+    if not scale.has_grab():
+        busy[0] = True; scale.set_value(get_pct()); busy[0] = False
+    return True
+GLib.timeout_add(1000, refresh)
+win.show_all()
+Gtk.main()

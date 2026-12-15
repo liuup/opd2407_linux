@@ -1,0 +1,11 @@
+[Unit]
+Description=Load OPD2407 NT36532 touchscreen firmware from /lib/firmware
+After=systemd-modules-load.service
+ConditionPathExists=/proc/touchpanel/tp_fw_update
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'echo 2 > /proc/touchpanel/tp_fw_update'
+
+[Install]
+WantedBy=multi-user.target

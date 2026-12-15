@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Bridge MT6897 Connsys /dev/stpbt H4 HCI char device to Linux BlueZ /dev/vhci."""
+import os
+import select
+import signal
+import struct
+import sys
+import time
+
+STPBT = "/dev/stpbt"
+VHCI = "/dev/vhci"
+BT_NVRAM = "/usr/lib/firmware/opd2407/BT_Addr.nvram"
+
+HCI_CMD = 0x01
+HCI_ACL = 0x02
+HCI_SCO = 0x03
+HCI_EVT = 0x04
+HCI_ISO = 0x05
+HCI_VENDOR = 0xFF
+
+running = True
+
+
+def handle_sig(signum, frame):
+    global running
+    running = False
+
+
+def h4_packet_len(buf: bytearray):
+    """Return total length of the first H4 packet in buf, or None if incomplete."""
+    if not buf:
+        return None
+    ptype = buf[0]
+    if ptype == HCI_EVT:
+        if len(buf) < 3:
+            return None
+        return 3 + buf[2]
+    elif ptype == HCI_ACL:
+        if len(buf) < 5:
+            return None
+        return 5 + struct.unpack_from("<H", buf, 3)[0]
+    elif ptype == HCI_SCO:
+        if len(buf) < 4:
+            return None
+        return 4 + buf[3]
+    elif ptype == HCI_ISO:
+        if len(buf) < 5:
+            return None
+        return 5 + (struct.unpack_from("<H", buf, 3)[0] & 0x3FFF)
+    elif ptype == HCI_CMD:
+        if len(buf) < 4:
+            return None
+        return 4 + buf[3]
+    else:
+        return -1
+
+
+def send_hci_cmd_wait(fd: int, pkt: bytes, timeout: float = 2.0) -> bytes:
+    os.write(fd, pkt)
+    buf = bytearray()
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        rem = max(0.05, deadline - time.monotonic())
+        r, _, _ = select.select([fd], [], [], rem)
+        if not r:
+            continue
+        chunk = os.read(fd, 2048)
+        if not chunk:
+            break
+        buf.extend(chunk)
+        plen = h4_packet_len(buf)
+        if plen and plen > 0 and len(buf) >= plen:
+            return bytes(buf[:plen])
+    return bytes(buf)
+
+
+def set_factory_bdaddr(stp_fd: int) -> None:
+    if not os.path.exists(BT_NVRAM):
+        return
+    with open(BT_NVRAM, "rb") as f:
+        raw = f.read(6)
+    if len(raw) != 6 or raw == b"\x00" * 6 or raw == b"\xff" * 6:
+        return
+    # BT_Addr.nvram stores big-endian MAC bytes (e.g. 78 6c ab xx xx xx).
+    # HCI_MTK_SET_BDADDR (OGF 0x3f OCF 0x001a -> 0xfc1a) expects LE byte order.
+    le_addr = raw[::-1]
+    cmd = bytes([HCI_CMD, 0x1A, 0xFC, 0x06]) + le_addr
+    rsp = send_hci_cmd_wait(stp_fd, cmd)
+    mac_str = ":".join(f"{b:02x}" for b in raw)
+    if len(rsp) >= 7 and rsp[0] == 0x04 and rsp[1] == 0x0E and rsp[6] == 0x00:
+        print(f"opd-bt-bridge: set factory BD_ADDR {mac_str}", flush=True)
+    else:
+        print(f"opd-bt-bridge: BD_ADDR cmd reply={rsp.hex()}", flush=True)
+
+
+def main() -> int:
+    signal.signal(signal.SIGTERM, handle_sig)
+    signal.signal(signal.SIGINT, handle_sig)
+
+    for _ in range(50):
+        if os.path.exists(STPBT) and os.path.exists(VHCI):
+            break
+        time.sleep(0.1)
+    if not os.path.exists(STPBT) or not os.path.exists(VHCI):
+        print("opd-bt-bridge: missing /dev/stpbt or /dev/vhci", file=sys.stderr)
+        return 1
+
+    stp_fd = os.open(STPBT, os.O_RDWR)
+    vhci_fd = -1
+    try:
+        # Reset controller & apply factory BD_ADDR before exposing hci0 to BlueZ
+        rsp = send_hci_cmd_wait(stp_fd, b"\x01\x03\x0c\x00")
+        print(f"opd-bt-bridge: HCI_Reset reply={rsp.hex()}", flush=True)
+        set_factory_bdaddr(stp_fd)
+
+        vhci_fd = os.open(VHCI, os.O_RDWR)
+        # Create HCI_PRIMARY (0x00) virtual HCI controller
+        os.write(vhci_fd, bytes([HCI_VENDOR, 0x00]))
+        r, _, _ = select.select([vhci_fd], [], [], 2.0)
+        if r:
+            ack = os.read(vhci_fd, 64)
+            if len(ack) >= 4 and ack[0] == HCI_VENDOR:
+                hci_id = struct.unpack_from("<H", ack, 2)[0]
+                print(f"opd-bt-bridge: created hci{hci_id}", flush=True)
+
+        rx_buf = bytearray()
+        while running:
+            r, _, _ = select.select([stp_fd, vhci_fd], [], [], 1.0)
+            if vhci_fd in r:
+                pkt = os.read(vhci_fd, 4096)
+                if not pkt:
+                    break
+                if pkt[0] == HCI_VENDOR:
+                    continue
+                os.write(stp_fd, pkt)
+            if stp_fd in r:
+                chunk = os.read(stp_fd, 2048)
+                if not chunk:
+                    break
+                rx_buf.extend(chunk)
+                while True:
+                    plen = h4_packet_len(rx_buf)
+                    if plen is None:
+                        break
+                    if plen < 0:
+                        # Resync on unexpected byte
+                        del rx_buf[0]
+                        continue
+                    if len(rx_buf) < plen:
+                        break
+                    pkt = bytearray(rx_buf[:plen])
+                    del rx_buf[:plen]
+                    # Workaround: MT6897 BT firmware advertises LMP_SYNC_TRAIN
+                    # in Extended Features page 2 (opcode 0x1004) but rejects
+                    # HCI_OP_READ_SYNC_TRAIN_PARAMS (0x0c77) during Linux hci_init4.
+                    if (
+                        len(pkt) >= 17
+                        and pkt[0] == HCI_EVT
+                        and pkt[1] == 0x0E
+                        and pkt[4] == 0x04
+                        and pkt[5] == 0x10
+                        and pkt[6] == 0x00
+                        and pkt[7] == 0x02
+                    ):
+                        pkt[9] &= ~0x04
+                    os.write(vhci_fd, bytes(pkt))
+    finally:
+        if vhci_fd >= 0:
+            try:
+                os.close(vhci_fd)
+            except OSError:
+                pass
+        try:
+            os.close(stp_fd)
+        except OSError:
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

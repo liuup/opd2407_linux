@@ -1,0 +1,15 @@
+[Unit]
+Description=OPD2407 thermal and battery guard (cpufreq capping, emergency poweroff)
+After=systemd-modules-load.service
+Wants=systemd-modules-load.service
+
+[Service]
+ExecStart=/usr/local/sbin/opd-powerd
+# restore max frequency limits and bring all cores back if the daemon stops
+ExecStopPost=/bin/sh -c 'for p in /sys/devices/system/cpu/cpufreq/policy*; do [ -r "$p/cpuinfo_max_freq" ] && cat "$p/cpuinfo_max_freq" > "$p/scaling_max_freq" 2>/dev/null || true; done; for c in /sys/devices/system/cpu/cpu[4-7]/online; do echo 1 > "$c" 2>/dev/null || true; done'
+Restart=always
+RestartSec=2
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

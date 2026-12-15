@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Auto Rotate
+Comment=Turn screen auto-rotation on/off
+Exec=opd-rotate-toggle
+Icon=object-rotate-right
+Categories=Settings;HardwareSettings;
+Terminal=false

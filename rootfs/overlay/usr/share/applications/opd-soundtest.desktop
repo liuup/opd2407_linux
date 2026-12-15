@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sound Test
+Comment=Test the speakers and microphones
+Exec=opd-soundtest
+Icon=audio-speakers
+Categories=Settings;HardwareSettings;
+Terminal=false

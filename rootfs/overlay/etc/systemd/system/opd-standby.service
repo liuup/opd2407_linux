@@ -1,0 +1,13 @@
+[Unit]
+Description=OPD2407 power key: screen-off standby (backlight off, touch ignored)
+After=systemd-modules-load.service lightdm.service
+
+[Service]
+ExecStart=/usr/local/sbin/opd-standby
+# never leave the screen dark if the daemon stops
+ExecStopPost=/bin/sh -c 'DISPLAY=:0 XAUTHORITY=/var/run/lightdm/root/:0 xset dpms force on 2>/dev/null; echo 0 > /sys/class/backlight/opd-backlight/bl_power; for d in $(DISPLAY=:0 XAUTHORITY=/var/run/lightdm/root/:0 xinput list 2>/dev/null | sed -n "s/.*touchpanel[^ ]*[[:space:]]*id=\\([0-9]*\\).*/\\1/p"); do DISPLAY=:0 XAUTHORITY=/var/run/lightdm/root/:0 xinput enable "$d"; done; true'
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical.target

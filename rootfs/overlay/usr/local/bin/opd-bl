@@ -1,0 +1,59 @@
+#!/bin/sh
+# Control OPD2407 KTZ8866 backlight (/sys/class/backlight/opd-backlight)
+# usage: opd-bl [get | N% | +N% | -N% | off | on | toggle]
+BL=/sys/class/backlight/opd-backlight
+SAVED=/tmp/.opd-bl-saved
+[ -d "$BL" ] || { echo "backlight device not found ($BL)" >&2; exit 1; }
+MAX=$(cat "$BL/max_brightness")
+CUR=$(cat "$BL/brightness")
+
+pct_to_raw() { echo $(( ($1 * MAX + 50) / 100 )); }
+raw_to_pct() { echo $(( ($1 * 100 + MAX / 2) / MAX )); }
+set_raw() {
+  v=$1
+  [ "$v" -lt 0 ] && v=0
+  [ "$v" -gt "$MAX" ] && v=$MAX
+  [ "$v" -gt 0 ] && echo "$v" > "$SAVED"
+  echo "$v" > "$BL/brightness"
+}
+
+case "${1:-get}" in
+  get)
+    echo "$(raw_to_pct "$CUR")% ($CUR/$MAX)"
+    ;;
+  off)
+    [ "$CUR" -gt 0 ] && echo "$CUR" > "$SAVED"
+    echo 0 > "$BL/brightness"
+    ;;
+  on)
+    v=$(cat "$SAVED" 2>/dev/null || pct_to_raw 50)
+    [ "${v:-0}" -le 0 ] && v=$(pct_to_raw 50)
+    set_raw "$v"
+    ;;
+  toggle)
+    if [ "$CUR" -gt 0 ]; then "$0" off; else "$0" on; fi
+    ;;
+  +*%)
+    d=${1#+}; d=${d%\%}
+    p=$(( $(raw_to_pct "$CUR") + d ))
+    [ "$p" -gt 100 ] && p=100
+    set_raw "$(pct_to_raw "$p")"
+    ;;
+  -*%)
+    d=${1#-}; d=${d%\%}
+    p=$(( $(raw_to_pct "$CUR") - d ))
+    [ "$p" -lt 2 ] && p=2
+    set_raw "$(pct_to_raw "$p")"
+    ;;
+  *%)
+    p=${1%\%}
+    set_raw "$(pct_to_raw "$p")"
+    ;;
+  [0-9]*)
+    set_raw "$1"
+    ;;
+  *)
+    echo "usage: opd-bl [get | N% | +N% | -N% | off | on | toggle]" >&2
+    exit 2
+    ;;
+esac

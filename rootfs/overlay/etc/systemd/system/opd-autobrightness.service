@@ -1,0 +1,12 @@
+[Unit]
+Description=OPD2407 automatic backlight (sensor-hub ambient light)
+After=opd-sensors.service
+Requires=opd-sensors.service
+
+[Service]
+ExecStart=/usr/local/sbin/opd-autobrightness
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

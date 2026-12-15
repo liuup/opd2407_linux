@@ -1,0 +1,15 @@
+#!/bin/sh
+# show the OPD2407 power/thermal status written by opd-powerd
+S=/run/opd-power/status
+[ -r $S ] || { echo "opd-powerd not running (no $S)"; exit 1; }
+. $S
+cat <<T
+CPU max temp   : ${cpu_max_c} C (${cpu_hottest}), throttle level ${throttle_level} (${throttle_mode:-hotplug}), online cpus ${cpus_online}
+CPU freqs      : ${cpu_freqs:-n/a} (${cpu_governor:-none})
+Battery        : ${battery_mv} mV, ${battery_percent}% (gauge; voltage curve ~${battery_percent_voltage}%), avg ${battery_ma_avg} mA, ${battery_temp_c} C
+USB input      : ${usb_in_mv} mV, ${usb_in_ma} mA, plugged=${usb_plugged}
+Charging       : ${charger_state}, enabled=${charge_enabled}, charge ${charge_ma} mA, input limit ${input_limit_ma} mA
+Charger IC     : ${charger_ic_temp_c} C
+LVTS HW reset  : ${lvts_hw_reset_c} C
+Updated        : ${updated}
+T

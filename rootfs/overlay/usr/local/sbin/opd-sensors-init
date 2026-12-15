@@ -1,0 +1,16 @@
+#!/bin/bash
+# OPD2407 sensors: accelerometer/gyro (BMI3xx), magnetometer (MXG4300) and light/CCT (STK3B6x) sit behind the
+# SCP sensor hub. LK loads the SCP firmware; here we load the AP side: fmeter (needed by scp_dvfs) -> scp ->
+# hf_manager -> sensorhub. Userspace reads them through /dev/hf_manager (see /usr/local/bin/opd-sensor).
+# The modules live outside /lib/modules so udev never autoloads scp.ko before clk-fmeter (it used to hang).
+# scp.ko also needs the mailbox/IPI modules of the display stack (normally already loaded by opd-display).
+D=/usr/local/lib/opd-sensors/modules
+DD=/usr/local/lib/opd-display/modules
+for m in $DD/mtk-mbox $DD/mtk_rpmsg_mbox $DD/mtk_tinysys_ipi $D/clk-fmeter-mt6897 $D/scp $D/hf_manager $D/sensorhub; do
+  n=$(basename $m); grep -q "^${n//-/_} " /proc/modules && continue
+  insmod $m.ko || { echo "opd-sensors: insmod $n failed"; exit 1; }
+done
+for i in $(seq 1 50); do grep -q "info:\[" /proc/hf_manager 2>/dev/null && break; sleep 0.2; done
+n=$(grep -c "info:\[" /proc/hf_manager 2>/dev/null)
+echo "opd-sensors: sensor hub up, ${n:-0} sensors"
+[ "${n:-0}" -gt 0 ]

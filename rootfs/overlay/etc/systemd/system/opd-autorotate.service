@@ -1,0 +1,12 @@
+[Unit]
+Description=OPD2407 auto-rotation (sensor hub device orientation -> xrandr + touch matrix)
+After=opd-sensors.service lightdm.service
+Requires=opd-sensors.service
+
+[Service]
+ExecStart=/usr/local/sbin/opd-autorotate
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target

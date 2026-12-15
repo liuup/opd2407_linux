@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""OPD2407 screen-off standby on the power key (instead of suspend, not re-enabled yet).
+Short press: screen off + touchscreen ignored; press again: back on. A long press (5 s) still powers off via
+systemd-logind.  On mediatek-drm the panel is really powered down (X DPMS off -> panel unprepare; the backlight
+and the touch firmware come back through the display notifier chain).  On the simpledrm fallback only the
+backlight is switched off (the bootloader-initialised panel cannot be power-cycled there)."""
+import os, re, struct, subprocess, time
+
+DEV = '/dev/input/by-path/platform-1cc04000.spmi-platform-mtk-pmic-keys-event'
+BL = '/sys/class/backlight/opd-backlight'
+EV = struct.Struct('llHHi')
+KEY_POWER = 116
+XENV = dict(os.environ, DISPLAY=':0', XAUTHORITY='/var/run/lightdm/root/:0')
+
+def touch(enable):
+    try:
+        out = subprocess.run(['xinput', 'list'], env=XENV, capture_output=True, text=True, timeout=5).stdout
+    except Exception:
+        return
+    # by id: "touchpanel" exists twice (pointer + keyboard), names are ambiguous for xinput
+    for dev_id in re.findall(r'touchpanel\S*\s+id=(\d+)', out):
+        subprocess.run(['xinput', 'enable' if enable else 'disable', dev_id], env=XENV, timeout=5)
+
+def dpms_capable():
+    try:
+        return 'Identifier "mediatek"' in open('/etc/X11/xorg.conf.d/20-display.conf').read()
+    except OSError:
+        return False
+
+def xset(*args):
+    try:
+        return subprocess.run(['xset', *args], env=XENV, capture_output=True, text=True, timeout=10).stdout
+    except Exception:
+        return ''
+
+def screen_is_on():
+    try:
+        if open(f'{BL}/bl_power').read().strip() != '0':
+            return False
+    except OSError:
+        pass
+    # X may have switched DPMS back on by itself (any key), so ask instead of keeping a flag
+    return 'Monitor is Off' not in xset('q')
+
+def set_bl_power(v):
+    with open(f'{BL}/bl_power', 'w') as f:
+        f.write(str(v))
+
+def main():
+    fd = os.open(DEV, os.O_RDONLY)
+    last = 0.0
+    dpms = dpms_capable()
+    while True:
+        data = os.read(fd, EV.size * 16)
+        for i in range(0, len(data) - EV.size + 1, EV.size):
+            _, _, typ, code, val = EV.unpack_from(data, i)
+            if typ != 1 or code != KEY_POWER or val != 1:
+                continue
+            now = time.monotonic()
+            if now - last < 0.6:          # debounce
+                continue
+            last = now
+            off = screen_is_on()
+            if off:
+                touch(False)
+                set_bl_power(4)
+                if dpms:
+                    xset('dpms', 'force', 'off')
+            else:
+                if dpms:
+                    xset('dpms', 'force', 'on')
+                set_bl_power(0)
+                touch(True)
+            print('screen', 'off' if off else 'on', flush=True)
+
+if __name__ == '__main__':
+    main()

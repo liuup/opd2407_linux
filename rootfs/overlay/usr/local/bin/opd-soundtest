@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""OPD2407 speaker + microphone test (desktop icon "Sound Test"):
+plays a left/right chime, records 5 s from the default microphone, plays the recording back."""
+import math, os, struct, subprocess, tempfile, wave
+import gi
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, GLib
+import threading
+
+RATE = 48000
+def tone_file(path):
+    fr = []
+    for ch, freqs in ((0, (523, 659, 784)), (1, (784, 659, 523))):       # left: up, right: down
+        for f in freqs:
+            for i in range(int(RATE * 0.25)):
+                v = int(9000 * math.sin(2 * math.pi * f * i / RATE) * min(1, i / 400, (RATE * 0.25 - i) / 400))
+                fr.append(struct.pack('<hh', v if ch == 0 else 0, v if ch == 1 else 0))
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(b''.join(fr))
+
+def level(path):
+    with wave.open(path) as w:
+        d = w.readframes(w.getnframes()); n = len(d) // 2
+    s = struct.unpack('<%dh' % n, d)
+    peak = max(abs(x) for x in s) or 1
+    rms = math.sqrt(sum(x * x for x in s) / n) or 1
+    return 20 * math.log10(peak / 32768), 20 * math.log10(rms / 32768)
+
+win = Gtk.Window(title='Sound Test'); win.set_default_size(620, -1); win.set_position(Gtk.WindowPosition.CENTER)
+box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=16)
+lab = Gtk.Label(label='1. Plays a chime: left speakers (rising), then right speakers (falling).\n'
+                      '2. Records 5 seconds from the microphones -- talk to the tablet.\n'
+                      '3. Plays the recording back.')
+lab.set_xalign(0)
+status = Gtk.Label(label=''); status.set_xalign(0)
+btn = Gtk.Button(label='Start'); close = Gtk.Button(label='Close')
+close.connect('clicked', Gtk.main_quit); win.connect('destroy', Gtk.main_quit)
+hb = Gtk.Box(spacing=8); hb.pack_start(btn, True, True, 0); hb.pack_start(close, False, False, 0)
+for w in (lab, status, hb):
+    box.pack_start(w, False, False, 0)
+win.add(box)
+
+def say(t):
+    GLib.idle_add(status.set_markup, t)
+
+def run():
+    d = tempfile.mkdtemp(prefix='opd-soundtest-')
+    tone, rec = os.path.join(d, 'tone.wav'), os.path.join(d, 'rec.wav')
+    try:
+        tone_file(tone)
+        say('<b>Playing chime...</b>'); subprocess.run(['pw-play', tone])
+        say('<b><span foreground="red">Recording 5 s -- speak now!</span></b>')
+        p = subprocess.Popen(['pw-record', '--rate', str(RATE), '--channels', '2', '--format', 's16', rec])
+        try:
+            p.wait(5)
+        except subprocess.TimeoutExpired:
+            p.terminate(); p.wait()
+        pk, rms = level(rec)
+        say(f'<b>Playing back the recording...</b>  (peak {pk:.0f} dBFS, average {rms:.0f} dBFS)')
+        subprocess.run(['pw-play', rec])
+        verdict = 'microphone OK' if pk > -40 else 'microphone very quiet / silent?'
+        say(f'Done: recording peak {pk:.0f} dBFS, average {rms:.0f} dBFS -> <b>{verdict}</b>')
+    except Exception as e:
+        say(f'<b>Error:</b> {GLib.markup_escape_text(str(e))}')
+    finally:
+        for f in (tone, rec):
+            os.path.exists(f) and os.remove(f)
+        os.rmdir(d)
+        GLib.idle_add(btn.set_sensitive, True)
+
+def start(_):
+    btn.set_sensitive(False)
+    threading.Thread(target=run, daemon=True).start()
+btn.connect('clicked', start)
+win.show_all(); Gtk.main()

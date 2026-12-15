@@ -1,0 +1,12 @@
+[Unit]
+Description=OPD2407 speaker path (AFE I2SOUT4 -> 4x AW882xx)
+After=systemd-modules-load.service alsa-restore.service sound.target
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/opd-audio-init
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

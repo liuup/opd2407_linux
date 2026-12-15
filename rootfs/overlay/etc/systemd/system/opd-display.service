@@ -1,0 +1,15 @@
+[Unit]
+Description=OPD2407 display: load mediatek-drm for the DSI panel (fallback: simpledrm)
+After=local-fs.target systemd-udevd.service systemd-modules-load.service
+Before=display-manager.service lightdm.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/opd-display-init
+ExecStop=/usr/local/sbin/opd-display-init stop
+TimeoutStartSec=180
+
+[Install]
+WantedBy=graphical.target
+

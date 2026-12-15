@@ -1,0 +1,13 @@
+[Unit]
+Description=OPD2407 MT6897 Connsys Wi-Fi initialization
+After=systemd-modules-load.service
+Before=NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/opd-wifi-init on
+ExecStop=/usr/local/sbin/opd-wifi-init off
+
+[Install]
+WantedBy=multi-user.target
