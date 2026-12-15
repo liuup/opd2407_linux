@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- NBD root filesystem server for the OPD2407 tablet -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.opd2407.nbd</string>
+  <key>ProgramArguments</key>
+  <array><string>/Users/shangliu/Desktop/Data/opd2407/.venv/bin/python</string><string>-I</string><string>-u</string><string>/Users/shangliu/Desktop/Data/opd2407/tools/nbd_server.py</string><string>/Users/shangliu/Desktop/Data/opd2407/rootfs/debian.img</string></array>
+  <key>WorkingDirectory</key><string>/Users/shangliu/Desktop/Data/opd2407</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>5</integer>
+  <key>StandardOutPath</key><string>/Users/shangliu/Desktop/Data/opd2407/logs/nbd.launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/shangliu/Desktop/Data/opd2407/logs/nbd.launchd.log</string>
+</dict>
+</plist>

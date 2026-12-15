@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- HTTP proxy giving the OPD2407 tablet internet over USB -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.opd2407.proxy</string>
+  <key>ProgramArguments</key>
+  <array><string>/Users/shangliu/Desktop/Data/opd2407/.venv/bin/python</string><string>-I</string><string>-u</string><string>/Users/shangliu/Desktop/Data/opd2407/tools/http_proxy.py</string></array>
+  <key>WorkingDirectory</key><string>/Users/shangliu/Desktop/Data/opd2407</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>5</integer>
+  <key>StandardOutPath</key><string>/Users/shangliu/Desktop/Data/opd2407/logs/proxy.launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/shangliu/Desktop/Data/opd2407/logs/proxy.launchd.log</string>
+</dict>
+</plist>

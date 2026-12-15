@@ -1,0 +1,173 @@
+#!/bin/sh
+# OPD2407 minimal Linux init (initramfs)
+# - loads the self-built MTK USB driver chain (/lib/modules)
+# - USB composite gadget: CDC-ACM serial (root rescue shell) + CDC-NCM ethernet
+#     tablet usb0 = 192.168.7.2, Mac gets 192.168.7.1 via udhcpd
+# - if an NBD server answers on 192.168.7.1:10809 within NBD_WAIT seconds, mount it as
+#   the Debian root filesystem and switch_root to systemd; otherwise stay in rescue mode
+# - all output mirrored to /dev/kmsg -> survives in pstore/ramoops for post-mortem from Android
+# - if USB never comes up, reboots after FAIL_TIMEOUT seconds (slot B tries=0 -> falls back to slot A)
+# - in the rescue shell: `touch /tmp/stay` cancels the NBD boot
+
+FAIL_TIMEOUT=60
+NBD_WAIT=90
+HOST_IP=192.168.7.1
+DEV_IP=192.168.7.2
+NBD_PORT=10809
+
+/bin/busybox --install -s /bin
+mkdir -p /proc /sys /dev /tmp /sys/kernel/config /newroot
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null
+[ -e /dev/kmsg ] || mknod /dev/kmsg c 1 11
+exec >/dev/kmsg 2>&1
+mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null
+mount -t configfs configfs /sys/kernel/config
+
+log() { echo "[init] $*"; }
+fail_reboot() {
+  log "FAIL: $* -- rebooting in ${FAIL_TIMEOUT}s"
+  sleep "$FAIL_TIMEOUT"; sync; reboot -f
+}
+
+log "=== OPD2407 native Linux init ==="
+log "kernel: $(uname -r) $(uname -v)"
+log "cpus: $(cat /sys/devices/system/cpu/online) $(head -1 /proc/meminfo)"
+
+# 1. load USB driver chain (order matters: deps first)
+for m in $(cat /lib/modules/load_order); do
+  if insmod "/lib/modules/$m"; then log "insmod $m ok"; else log "insmod $m FAILED"; fi
+done
+
+# 2. wait for the UDC to probe (clocks/regulator/phy may defer for a while)
+UDC=""
+for i in $(seq 1 30); do
+  UDC=$(ls /sys/class/udc 2>/dev/null | head -1)
+  [ -n "$UDC" ] && break
+  sleep 1
+done
+if [ -z "$UDC" ]; then
+  log "no UDC after 30s; deferred devices:"
+  cat /sys/kernel/debug/devices_deferred 2>/dev/null
+  fail_reboot "no UDC"
+fi
+log "UDC: $UDC"
+
+# 3. force mtu3 into device (peripheral) role -- no Type-C/PD stack here
+for r in /sys/class/usb_role/*/role; do
+  [ -e "$r" ] && echo device > "$r" && log "role $(dirname $r): $(cat $r)"
+done
+sleep 1
+
+# 4. configfs gadget: CDC-ACM serial + CDC-NCM ethernet
+G=/sys/kernel/config/usb_gadget/g1
+mkdir -p $G && cd $G || fail_reboot "no usb_gadget configfs"
+echo 0x1d6b > idVendor      # Linux Foundation
+echo 0x0104 > idProduct     # Multifunction Composite Gadget
+echo 0x0200 > bcdUSB
+echo 0xEF   > bDeviceClass  # misc / IAD: needed for multi-function on macOS
+echo 0x02   > bDeviceSubClass
+echo 0x01   > bDeviceProtocol
+mkdir -p strings/0x409
+echo "OPD2407RESCUE"          > strings/0x409/serialnumber
+echo "OPD2407"                > strings/0x409/manufacturer
+echo "OPD2407 Linux"          > strings/0x409/product
+mkdir -p configs/c.1/strings/0x409
+echo "acm+ncm" > configs/c.1/strings/0x409/configuration
+echo 250       > configs/c.1/MaxPower
+mkdir -p functions/acm.usb0 || fail_reboot "no acm function"
+ln -s functions/acm.usb0 configs/c.1/
+if mkdir -p functions/ncm.usb0; then
+  echo 02:4f:50:44:00:02 > functions/ncm.usb0/dev_addr   # fixed MACs -> stable interface on the Mac
+  echo 02:4f:50:44:00:01 > functions/ncm.usb0/host_addr
+  ln -s functions/ncm.usb0 configs/c.1/
+else
+  log "no ncm function"
+fi
+echo "$UDC" > UDC || fail_reboot "UDC bind failed"
+cd /
+log "gadget bound to $UDC, state: $(cat /sys/class/udc/$UDC/state 2>/dev/null)"
+
+for i in $(seq 1 10); do [ -e /dev/ttyGS0 ] && break; sleep 1; done
+[ -e /dev/ttyGS0 ] || fail_reboot "/dev/ttyGS0 missing"
+
+# 5. rescue shell on the ACM port (respawned) -- available during the whole NBD wait too
+export PS1='opd2407# ' HOME=/ TERM=vt100 PATH=/bin:/sbin
+( while :; do setsid sh -c 'exec sh -i </dev/ttyGS0 >/dev/ttyGS0 2>&1'; sleep 1; done ) &
+SHLOOP=$!
+log "rescue shell on /dev/ttyGS0 (type 'reboot -f' to return to Android)"
+
+# 6. USB network: static IP here, hand the Mac its address over DHCP (no router/DNS option,
+#    so the Mac's default route is never touched)
+NET=0
+for i in $(seq 1 10); do ip link show usb0 >/dev/null 2>&1 && NET=1 && break; sleep 1; done
+if [ $NET = 1 ]; then
+  ip addr add $DEV_IP/24 dev usb0
+  ip link set usb0 up
+  ip route add default via $HOST_IP dev usb0 2>/dev/null
+  cat > /tmp/udhcpd.conf <<EOF
+start $HOST_IP
+end $HOST_IP
+interface usb0
+max_leases 1
+lease_file /tmp/udhcpd.leases
+option subnet 255.255.255.0
+option lease 864000
+EOF
+  touch /tmp/udhcpd.leases
+  udhcpd /tmp/udhcpd.conf
+  log "usb0 up: $DEV_IP, offering $HOST_IP to the host"
+else
+  log "usb0 missing: no USB network"
+fi
+
+# 7. heartbeat to pstore so a later post-mortem shows how long we stayed up
+( while :; do sleep 60; log "alive, uptime $(cut -d' ' -f1 /proc/uptime)s, udc state $(cat /sys/class/udc/$UDC/state 2>/dev/null)"; done ) &
+HB=$!
+
+# 8. try the NBD root (Debian) unless told to stay
+boot_debian() {
+  # nbd-attach (tools/nbdroot): hands the socket to the kernel via netlink, no daemon to kill at shutdown
+  /bin/nbd-attach $HOST_IP $NBD_PORT /dev/nbd0 || return 1
+  # the netlink connect is synchronous; double-check the size
+  for j in 1 2 3 4 5 6 7 8 9 10; do
+    sz=$(cat /sys/block/nbd0/size 2>/dev/null)
+    [ "${sz:-0}" -gt 0 ] && break
+    sleep 0.5
+  done
+  [ "${sz:-0}" -gt 0 ] || { /bin/nbd-attach -d /dev/nbd0; return 1; }
+  log "nbd0 attached: $((sz / 2048)) MiB"
+  if ! mount -t ext4 -o noatime /dev/nbd0 /newroot; then
+    log "mount nbd0 failed"; /bin/nbd-attach -d /dev/nbd0; return 1
+  fi
+  if [ ! -x /newroot/sbin/init ] && [ ! -L /newroot/sbin/init ]; then
+    log "no /sbin/init on nbd root"; umount /newroot; /bin/nbd-attach -d /dev/nbd0; return 1
+  fi
+  # no RTC driver yet: take the wall clock from the Mac-side proxy (tools/http_proxy.py)
+  t=$(wget -q -T 3 -O - http://$HOST_IP:3128/epoch 2>/dev/null)
+  [ -n "$t" ] && date -s "@$t" >/dev/null && log "clock set from host: $(date)"
+  log "switching to Debian on nbd0"
+  kill $HB $SHLOOP 2>/dev/null
+  # free the ACM port so systemd's serial-getty@ttyGS0 can take it
+  for p in /proc/[0-9]*; do
+    [ "$(readlink $p/fd/0 2>/dev/null)" = /dev/ttyGS0 ] && kill -9 ${p#/proc/} 2>/dev/null
+  done
+  mount --move /dev /newroot/dev
+  mount --move /sys /newroot/sys
+  mount --move /proc /newroot/proc
+  exec switch_root /newroot /sbin/init
+}
+
+if [ $NET = 1 ]; then
+  log "waiting up to ${NBD_WAIT}s for NBD root at $HOST_IP:$NBD_PORT ('touch /tmp/stay' to cancel)"
+  i=0
+  while [ $i -lt $NBD_WAIT ] && [ ! -e /tmp/stay ]; do
+    boot_debian
+    sleep 3; i=$((i + 3))
+  done
+fi
+log "staying in rescue mode"
+
+# rescue mode: keep PID 1 alive
+while :; do sleep 3600; done
