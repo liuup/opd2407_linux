@@ -1,0 +1,12 @@
+#version 450
+// read bandwidth: each thread sums uvec4s in a grid-stride loop; one result per thread (keeps the loads alive)
+layout(local_size_x = 256) in;
+layout(std430, binding = 0) readonly buffer Src { uvec4 src[]; };
+layout(std430, binding = 1) writeonly buffer Dst { uvec4 dst[]; };
+layout(push_constant) uniform P { uint n; uint iters; } p;
+void main() {
+  uint stride = gl_NumWorkGroups.x * 256u;
+  uvec4 acc = uvec4(0);
+  for (uint i = gl_GlobalInvocationID.x; i < p.n; i += stride) acc ^= src[i];
+  dst[gl_GlobalInvocationID.x] = acc;   // dst holds one uvec4 per thread
+}

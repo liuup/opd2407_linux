@@ -76,3 +76,7 @@ scratch/gpu/mesa-ref/
 scratch/gpu/mesa-opd/
 scratch/gpu/zerocopy/vblank_test
 rootfs/mesa-opd.tgz
+scratch/gpu/bw/vk_bw
+scratch/fex/
+scratch/vnc/*.ppm
+scratch/vnc/*.png

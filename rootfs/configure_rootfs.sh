@@ -97,8 +97,8 @@ sed -i 's/^# *\(en_US.UTF-8\)/\1/; s/^# *\(zh_CN.UTF-8\)/\1/' /etc/locale.gen
 locale-gen
 echo LANG=en_US.UTF-8 > /etc/default/locale
 echo LANG=en_US.UTF-8 > /etc/locale.conf
-ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
-echo Asia/Shanghai > /etc/timezone
+ln -sf /usr/share/zoneinfo/America/New_York /etc/localtime
+echo America/New_York > /etc/timezone
 
 echo root:$PASS | chpasswd
 GRPS=\$(for g in sudo video audio input render plugdev netdev; do getent group \$g >/dev/null && printf %s, \$g; done)

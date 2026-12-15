@@ -20,7 +20,7 @@ Tablet: OPD2407 (MT6897), Android 15 on slot A (untouched). Linux boots from slo
   Key cmdline args: `regulator_ignore_unused clk_ignore_unused pd_ignore_unused opdfb=0xf93af000,2800,2000,11264`
 - initramfs (`initramfs/rootfs/init`): USB chain modules, ACM+NCM gadget, usb0 192.168.7.2,
   `nbd-attach` (netlink NBD, `tools/nbdroot/`) -> switch_root to Debian; falls back to rescue shell after 90 s
-- Debian 13 + XFCE (LightDM autologin, Xorg modesetting on simpledrm 2800x2000, 2x scaling), locale en_US, TZ Asia/Shanghai;
+- Debian 13 + XFCE (LightDM autologin, Xorg modesetting on simpledrm 2800x2000, 2x scaling), locale en_US, TZ America/New_York;
   `firefox-esr` (default XFCE browser, `MOZ_USE_XINPUT2=1` for touch scrolling/pinch-zoom), `blueman` tray, `nm-applet`, `onboard`, `curl`;
   Mac proxy removed from `/etc/environment` and `/etc/apt/apt.conf.d/01proxy` (direct internet via Wi-Fi)
 - Display & Backlight: simpledrm on LK framebuffer (patches 0001/0002/0003; 0001 keeps panel rails alive via `regulator_ignore_unused`);
@@ -370,3 +370,37 @@ Tablet: OPD2407 (MT6897), Android 15 on slot A (untouched). Linux boots from slo
 - Debug notes: Xorg debug symbols `xserver-xorg-core-dbgsym` (debian-debug); `tools/build_mesa.sh --debug` keeps
   Mesa's. Deadlock signature of a GPU fault: Xorg in `zink_batch_usage_unflushed_wait` (device lost, batch never
   submitted); kbase page faults show the MTK `[mmu]` map/unmap log.
+
+### GPU memory bandwidth (12-16)
+- `scratch/gpu/bw/vk_bw.c` (+ `bw_*.comp`, SPIR-V headers via `glslangValidator --vn`): Vulkan compute read / write /
+  copy and `vkCmdCopyBuffer` / `vkCmdFillBuffer` on 256 MiB buffers, GPU timestamps, GPU pinned at 1400 MHz
+  (`custom_boost_gpu_freq` 0), DDR at 8533 Mbps throughout (DVFSRC dump; LPDDR5X 64-bit: 68.3 GB/s theoretical).
+- Best: copy 53.3 GB/s (read + write, `vkCmdCopyBuffer` or one uvec4 per thread), read 45.3 GB/s (512 workgroups),
+  write 42.5 GB/s (`vkCmdFillBuffer` / shader with >= 16k workgroups) -> 62-78 % of theoretical, with the panel
+  scanout (~1.3-2.7 GB/s) running alongside. Same for all three memory types (incl. HOST_CACHED) and for dma-heap vs
+  native kbase allocations. NBD root does not matter (all data in DRAM).
+- Note: DDR stays at 8533 Mbps even on an idle desktop (DVFSRC never scales down) -> power to-do.
+
+## Steam via FEX-Emu (12-16)
+- Storage: `rootfs/debian.img` grown 6G -> 16G (sparse; `truncate`, restart `com.opd2407.nbd` while the tablet is in
+  Android, then online `resize2fs /dev/nbd0`). `nbd_server.py` reads the size only at start. Mac has ~13 GiB free:
+  do not grow the image further without more space on the Mac or an external disk.
+- NBD throughput: ~35-37 MB/s read and write (fsync) = USB 2.0 limit; the gadget enumerates at high-speed although
+  the UDC supports super-speed-plus (to-do: USB3 link). Readahead size makes no difference.
+- FEX-2612.1 built by `tools/build_fex.sh` (container `fexbuild`, thunks off for now) -> `/opt/fex`, binfmt
+  `FEX-x86`/`FEX-x86_64` in `/etc/binfmt.d`, `/etc/ld.so.conf.d/10-fex.conf`, `/etc/profile.d/fex.sh` (PATH).
+  x86 rootfs: FEX Ubuntu 24.04 erofs `/opt/fex-rootfs/Ubuntu_24_04.ero` loop-mounted (fstab) at
+  `/opt/fex-rootfs/ubuntu2404`; `~/.fex-emu/Config.json` (root, opd) sets `RootFS`.
+- 39-bit VA (kernel `ARM64_VA_BITS=39`) is enough so far: x86-64 guests get a 512 GB address space, 8x1 GB mmap OK,
+  high hints fall back low. Steam (`~/steam-pkg`, launcher 1.0.0.87, `FEXBash -c '.../bin_steam.sh -no-cef-sandbox'`)
+  bootstraps, updates to the 64-bit client (steamrt64), steamwebhelper runs, store/library render, login works
+  (steam ~97 GB VIRT, webhelper ~55 GB). Proton/Wine not tested yet.
+- Problems: the x86 Mesa in the rootfs cannot drive `mediatek` -> CEF GPU process exits, Steam UI is software rendered
+  (high CPU when scrolling). Next: FEX thunks (GL/Vulkan -> native `/opt/mesa-opd`). No swap: with Steam open only
+  ~3.6 GB is available -> add zram.
+
+## VNC (12-16)
+- Mac Screen Sharing got no picture although x11vnc listened and served other clients (`scratch/vnc/rfb_snap.py`
+  fetched frames): the Screen Sharing socket was never read (Recv-Q grew). `systemctl restart x11vnc` fixed it.
+  Cause unknown (x11vnc starts right after Xorg/glamor); a runtime drop-in (`/run/systemd/system/x11vnc.service.d/`,
+  gone after reboot) runs it without `-quiet`, log `/root/x11vnc.log`.
