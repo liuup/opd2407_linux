@@ -1,0 +1,14 @@
+--- mtk-mml-core.c.orig	2026-12-14 21:10:36.386986190 +0000
++++ mtk-mml-core.c	2026-12-14 21:10:36.401986347 +0000
+@@ -278,6 +278,11 @@
+ 	}
+ 	mutex_unlock(&tp_mutex);
+ 
++	if (!tp->op) {
++		/* OPD2407: topology module (mtk-mml-<soc>) not loaded -> fail instead of oopsing */
++		mml_err("no topology registered for %s", ip);
++		return ERR_PTR(-ENODEV);
++	}
+ 	if (tp->op->init_cache)
+ 		tp->op->init_cache(mml, tp, clts, clt_cnt);
+ 

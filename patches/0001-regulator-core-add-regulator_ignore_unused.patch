@@ -1,0 +1,30 @@
+--- a/drivers/regulator/core.c	2026-12-14 03:21:19.263291503 +0000
++++ b/drivers/regulator/core.c	2026-12-14 03:21:19.699293737 +0000
+@@ -6245,6 +6245,14 @@
+ 	return 0;
+ }
+ 
++static bool regulator_ignore_unused;
++static int __init regulator_ignore_unused_setup(char *__unused)
++{
++	regulator_ignore_unused = true;
++	return 1;
++}
++__setup("regulator_ignore_unused", regulator_ignore_unused_setup);
++
+ static void regulator_init_complete_work_function(struct work_struct *work)
+ {
+ 	/*
+@@ -6257,6 +6265,12 @@
+ 	class_for_each_device(&regulator_class, NULL, NULL,
+ 			      regulator_register_resolve_supply);
+ 
++	/* OPD2407: keep bootloader-enabled rails (panel supply) alive */
++	if (regulator_ignore_unused) {
++		pr_warn("regulator: Not disabling unused regulators\n");
++		return;
++	}
++
+ 	/* If we have a full configuration then disable any regulators
+ 	 * we have permission to change the status for and which are
+ 	 * not in use or always_on.  This is effectively the default

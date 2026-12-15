@@ -1,0 +1,19 @@
+From: OPD2407 Linux Bring-up
+Subject: [PATCH] bt_drv_6897: keep psm.force_on=TRUE on BEIF
+
+Without the vendor clkbuf/SPM low-power handshake, BT MCU fails to wake
+from FW_OWN ([DRV_OWN] failed) once normal_sleep_work clears psm.force_on
+1000ms after bt_open. Keep psm.force_on=TRUE so /dev/stpbt stays
+responsive across idle periods.
+
+--- a/btif/btmtk_mt66xx.c
++++ b/btif/btmtk_mt66xx.c
+@@ -2021,7 +2021,7 @@
+ 	/* Set bt to sleep mode */
+ 	btmtk_set_sleep(hdev, TRUE);
+ #else
+-	schedule_delayed_work(&cif_dev->normal_sleep_work, msecs_to_jiffies(1000));
++	/* OPD2407: keep psm.force_on=TRUE (BEIF FW_OWN wakeup hangs without clkbuf) */
+ #endif
+ 
+ 	return 0;

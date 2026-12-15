@@ -1,0 +1,56 @@
+--- a/drivers/gpu/drm/panel/ktz8866.c
++++ b/drivers/gpu/drm/panel/ktz8866.c
+@@ -403,6 +403,27 @@
+ 	i2c_unregister_device(client);
+ }
+ 
++/*
++ * OPD2407: both KTZ8866 are already bound to opd_ktz8866_bl (backlight class device, also used with simpledrm),
++ * so this driver never probes and lcd_bl_i2c_{m,s}_client stay NULL.  The panel driver then silently skips every
++ * bias/backlight write in lcm_prepare (OUTP/OUTN = +-6.0 V, enable), and after a panel power cycle (HWEN low ->
++ * KTZ8866 register reset) the panel stays black.  Borrow the existing clients for those writes instead.
++ */
++static struct i2c_client *opd_adopt_client(const char *name)
++{
++	struct device *dev = bus_find_device_by_name(&i2c_bus_type, NULL, name);
++	struct i2c_client *c = dev ? i2c_verify_client(dev) : NULL;
++
++	if (dev && !c)
++		put_device(dev);
++	if (c)
++		pr_info("[lcd_info] ktz8866: using %s (bound to %s)\n", name,
++			c->dev.driver ? c->dev.driver->name : "none");
++	return c;
++}
++
++static bool opd_adopted;
++
+ static int __init lcd_bl_init(void)
+ {
+ 	pr_debug("lcd_bl_init\n");
+@@ -411,12 +432,25 @@
+ 		pr_debug("[LCD][BL] Failed to register lcd_bl_i2c_driver!\n");
+ 		return -EINVAL;
+ 	}
++	if (!lcd_bl_i2c_m_client && !lcd_bl_i2c_s_client) {
++		lcd_bl_i2c_m_client = opd_adopt_client(KTZ8866_I2C_MASTER_NAME);
++		lcd_bl_i2c_s_client = opd_adopt_client(KTZ8866_I2C_SLAVE_NAME);
++		opd_adopted = lcd_bl_i2c_m_client || lcd_bl_i2c_s_client;
++	}
+ 
+ 	return 0;
+ }
+ 
+ static void __exit lcd_bl_exit(void)
+ {
++	if (opd_adopted) {
++		if (lcd_bl_i2c_m_client)
++			put_device(&lcd_bl_i2c_m_client->dev);
++		if (lcd_bl_i2c_s_client)
++			put_device(&lcd_bl_i2c_s_client->dev);
++		lcd_bl_i2c_m_client = NULL;
++		lcd_bl_i2c_s_client = NULL;
++	}
+ 	i2c_del_driver(&lcd_bl_i2c_driver);
+ }
+ 

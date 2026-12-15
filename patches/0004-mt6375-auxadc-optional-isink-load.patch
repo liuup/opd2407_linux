@@ -1,0 +1,26 @@
+--- a/drivers/iio/adc/mt6375-auxadc.c	2026-12-14 04:24:40.099920524 +0000
++++ b/drivers/iio/adc/mt6375-auxadc.c	2026-12-14 04:24:40.302924946 +0000
+@@ -732,6 +732,10 @@
+ 	int rac = 0, ret = 0;
+ 	int retry_count = 0;
+ 
++	/* OPD2407: isink_load (MT6363) may be absent -> no RAC/PTIM measurement */
++	if (!priv->isink_load)
++		return -ENODEV;
++
+ 	/* to make sure dummy load has been disabled */
+ 	if (regulator_is_enabled(priv->isink_load))
+ 		regulator_disable(priv->isink_load);
+@@ -941,9 +945,10 @@
+ 		priv->isink_load = devm_regulator_get_exclusive(&pdev->dev, "isink-load");
+ 
+ 	if (IS_ERR(priv->isink_load)) {
+-		dev_err(&pdev->dev, "Failed to get isink_load regulator [%d]\n",
++		/* OPD2407: MT6363 regulators are not loaded on native Linux; run without the dummy load */
++		dev_warn(&pdev->dev, "no isink_load regulator [%d], battery RAC measurement disabled\n",
+ 			(int)PTR_ERR(priv->isink_load));
+-		return PTR_ERR(priv->isink_load);
++		priv->isink_load = NULL;
+ 	}
+ 
+ 	indio_dev->name = dev_name(&pdev->dev);

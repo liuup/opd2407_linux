@@ -1,0 +1,35 @@
+From: OPD2407 Linux Bring-up
+Subject: [PATCH] aw882xx: register DAPM widgets without the MTK ADSP
+
+The AIF_RX -> audio_out widgets were only added with AW_MTK_PLATFORM_WITH_DSP.
+Without them the I2SOUT4 BE has no DAPM endpoint, so the AFE never powers the
+I2S clocks/pins and the amps fail their PLL check. Build with -DAW_OPD2407_DAPM.
+(apply in vendor/oplus/kernel/audio/codecs with -p1)
+
+--- a/aw882xx/aw882xx.c
++++ b/aw882xx/aw882xx.c
+@@ -1913,7 +1913,7 @@
+ 	return 0;
+ }
+ 
+-#ifdef AW_MTK_PLATFORM_WITH_DSP
++#if defined(AW_MTK_PLATFORM_WITH_DSP) || defined(AW_OPD2407_DAPM)
+ static const struct snd_soc_dapm_widget aw882xx_dapm_widgets[] = {
+ 	/* playback */
+ 	SND_SOC_DAPM_AIF_IN("AIF_RX", "Speaker_Playback", 0, SND_SOC_NOPM, 0, 0),
+@@ -1938,7 +1938,7 @@
+ 
+ static void aw882xx_add_widgets(struct aw882xx *aw882xx)
+ {
+-#ifdef AW_MTK_PLATFORM_WITH_DSP
++#if defined(AW_MTK_PLATFORM_WITH_DSP) || defined(AW_OPD2407_DAPM)
+ 	int ret;
+ 	int i = 0;
+ 	struct snd_soc_dapm_widget *aw_widgets = NULL;
+--- a/aw882xx/Kbuild
++++ b/aw882xx/Kbuild
+@@ -113,3 +113,4 @@
+ 
+ # inject some build related information
+ DEFINES += -DBUILD_TIMESTAMP=\"$(shell date -u +'%Y-%m-%dT%H:%M:%SZ')\"
++ccflags-y += -DAW_OPD2407_DAPM

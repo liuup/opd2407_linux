@@ -1,0 +1,36 @@
+From: OPD2407 Linux Bring-up
+Subject: [PATCH] ASoC: codecs: mt6368: compile without MT635X_EFUSE
+
+Native Linux 6.1.128 builds mt6368 without the MT635x efuse nvmem
+driver. Move the locals inside the guard and return 0 calibration.
+
+diff --git a/sound/soc/codecs/mt6368.c b/sound/soc/codecs/mt6368.c
+index b3aea067..2ccafb0a 100755
+--- a/sound/soc/codecs/mt6368.c
++++ b/sound/soc/codecs/mt6368.c
+@@ -5865,11 +5865,11 @@ static int hp_impedance_get(struct snd_kcontrol *kcontrol,
+ 
+ static int get_hp_current_calibrate_val(struct mt6368_priv *priv)
+ {
++#if IS_ENABLED(CONFIG_MT635X_EFUSE)
+ 	int ret = 0;
+ 	unsigned short efuse_val = 0;
+ 	int value = 0, sign = 0;
+ 
+-#if IS_ENABLED(CONFIG_MT635X_EFUSE)
+ 	/* set eFuse register index */
+ 	/* HPDET_COMP[6:0] @ efuse bit 1616 ~ 1622 */
+ 	/* HPDET_COMP_SIGN @ efuse bit 1623 */
+@@ -5887,8 +5887,11 @@ static int get_hp_current_calibrate_val(struct mt6368_priv *priv)
+ 	value = sign ? -value : value;
+ 
+ 	dev_info(priv->dev, "%s(), efuse: %d\n", __func__, value);
+-#endif
+ 	return value;
++#else
++	/* OPD2407: MT635x efuse nvmem not built */
++	return 0;
++#endif
+ }
+ 
+ /* vow control */

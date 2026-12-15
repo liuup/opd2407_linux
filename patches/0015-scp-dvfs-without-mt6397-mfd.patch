@@ -1,0 +1,91 @@
+--- scp_dvfs.c.pre0015	2026-12-14 23:33:49.143519627 +0000
++++ scp_dvfs.c	2026-12-14 23:35:53.502747026 +0000
+@@ -857,18 +857,20 @@
+ 		return scp_request_freq_vcore();
+ }
+ 
+-void wait_scp_dvfs_init_done(void)
++/* OPD2407: the original spun forever (WARN every ms) when scp_dvfs failed to probe; give up after 3 s */
++int wait_scp_dvfs_init_done(void)
+ {
+ 	int count = 0;
+ 
+ 	while (atomic_read(&g_scp_dvfs_init_done) != 1) {
+ 		mdelay(1);
+-		count++;
+-		if (count > 3000) {
++		if (++count > 3000) {
+ 			pr_notice("SCP dvfs driver init fail\n");
+ 			WARN_ON(1);
++			return -ETIMEDOUT;
+ 		}
+ 	}
++	return 0;
+ }
+ 
+ static int set_scp_clk_mux(unsigned int  pll_ctrl_flag)
+@@ -2649,10 +2651,14 @@
+ static int __init mt_scp_dts_regmap_init(struct platform_device *pdev,
+ 		struct device_node *node)
+ {
+-	struct platform_device *pmic_pdev;
+-	struct device_node *pmic_node;
++	struct platform_device *pmic_pdev = NULL;
++	struct device_node *pmic_node = NULL;
++#if IS_ENABLED(CONFIG_DEVICE_MODULES_MFD_MT6397)
+ 	struct pmic_main_chip *chip;
+-	struct regmap *regmap;
++#else
++	void *chip = NULL;
++#endif
++	struct regmap *regmap = NULL;
+ 
+ 	/* get PMIC regmap */
+ 	if (g_dvfs_dev.vlp_support)
+@@ -2663,6 +2669,7 @@
+ 	if (g_dvfs_dev.bypass_pmic_rg_access)
+ 		goto BYPASS_PMIC;
+ 
++#if IS_ENABLED(CONFIG_DEVICE_MODULES_MFD_MT6397)
+ 	pmic_node = of_parse_phandle(node, PROPNAME_PMIC, 0);
+ 	if (!pmic_node) {
+ 		dev_notice(&pdev->dev, "fail to find pmic node\n");
+@@ -2689,6 +2696,12 @@
+ 	}
+ 
+ 	g_dvfs_dev.pmic_regmap = regmap;
++#else
++	/* OPD2407: built without the MT6397 MFD (struct pmic_main_chip); MT6897 uses the VLP path */
++	(void)pmic_node; (void)pmic_pdev; (void)chip; (void)regmap;
++	dev_notice(&pdev->dev, "no MT6397 MFD support, PMIC regmap unavailable\n");
++	goto REGMAP_FIND_FAILED;
++#endif
+ 
+ BYPASS_PMIC:
+ 	return 0;
+--- scp_dvfs.h.pre0015	2026-12-14 23:35:53.437746910 +0000
++++ scp_dvfs.h	2026-12-14 23:35:53.502747026 +0000
+@@ -296,7 +296,7 @@
+ extern int scp_resource_req(unsigned int req);
+ extern uint32_t scp_get_freq(void);
+ extern void scp_init_vcore_request(void);
+-extern void wait_scp_dvfs_init_done(void);
++extern int wait_scp_dvfs_init_done(void);
+ extern bool sync_ulposc_cali_data_to_scp(void);
+ extern int __init scp_dvfs_init(void);
+ extern void scp_dvfs_exit(void);
+--- scp_helper.c.pre0015	2026-12-14 23:35:53.436746908 +0000
++++ scp_helper.c	2026-12-14 23:35:53.503747028 +0000
+@@ -3133,7 +3133,11 @@
+ 	scp_dvfs_cali_ready = 0;
+ 
+ 	pr_notice("scp_dvfs_init status = %d\n", scp_dvfs_init());
+-	wait_scp_dvfs_init_done();
++	if (wait_scp_dvfs_init_done()) {
++		/* OPD2407: no SCP clock control without scp_dvfs -> do not touch the SCP at all */
++		scp_dvfs_exit();
++		return -ENODEV;
++	}
+ 
+ 	if (scp_dvfs_feature_enable()) {
+ 		/* pll maybe gate, request pll before access any scp reg/sram */

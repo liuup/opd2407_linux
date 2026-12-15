@@ -1,0 +1,30 @@
+--- mtk-smi-dbg.c.orig	2026-12-14 20:53:48.917810211 +0000
++++ mtk-smi-dbg.c	2026-12-14 20:53:49.045814735 +0000
+@@ -933,9 +933,11 @@
+ 		return -EINVAL;
+ 	node[id].pa = res->start;
+ 
+-	va = devm_ioremap(&pdev->dev, res->start, 0x1000);
+-	if (IS_ERR(va))
+-		return PTR_ERR(va);
++	/* plain ioremap: pdev is another driver's (not yet probed) device; devres here
++	 * makes its later probe fail with "Resources present before probing" (OPD2407) */
++	va = ioremap(res->start, 0x1000);
++	if (!va)
++		return -ENOMEM;
+ 	node[id].va = va;
+ 
+ 	node[id].regs_nr = larb ? SMI_LARB_REGS_NR : SMI_COMM_REGS_NR;
+@@ -1085,9 +1087,9 @@
+ 			return -EINVAL;
+ 		smi->rsi[id].pa = res->start;
+ 
+-		va = devm_ioremap(&pdev->dev, res->start, 0x1000);
+-		if (IS_ERR(va))
+-			return PTR_ERR(va);
++		va = ioremap(res->start, 0x1000);
++		if (!va)
++			return -ENOMEM;
+ 		smi->rsi[id].va = va;
+ 
+ 		smi->rsi[id].regs_nr = SMI_RSI_REGS_NR;

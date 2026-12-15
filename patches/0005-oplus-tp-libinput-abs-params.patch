@@ -1,0 +1,24 @@
+--- a/touchpanel_common_driver.c
++++ b/touchpanel_common_driver.c
+@@ -1934,7 +1934,10 @@
+ 	if (!ret)
+ 		TP_BOOT_INFO(ts->tp_index, "%s: input_mt_init_slots return %d\n", __func__, ret);
+ 	input_set_abs_params(ts->input_dev, ABS_MT_TOUCH_MAJOR, 0, 255, 0, 0);
+-	//input_set_abs_params(ts->input_dev, ABS_MT_PRESSURE, 0, 255, 0, 0);
++	/* OPD2407: libinput rejects devices with min == max on any declared ABS axis */
++	input_set_abs_params(ts->input_dev, ABS_MT_WIDTH_MAJOR, 0, 255, 0, 0);
++	input_set_abs_params(ts->input_dev, ABS_MT_PRESSURE, 0, 255, 0, 0);
++	input_set_abs_params(ts->input_dev, ABS_MT_TOOL_TYPE, 0, MT_TOOL_MAX, 0, 0);
+ 	input_set_abs_params(ts->input_dev, ABS_MT_POSITION_X, 0,
+ 			     ts->resolution_info.max_x - 1, 0, 0);
+ 	input_set_abs_params(ts->input_dev, ABS_MT_POSITION_Y, 0,
+@@ -1968,6 +1971,9 @@
+ 	if(ts->pen_support) {
+ 			input_set_abs_params(ts->pen_input_dev, ABS_X, 0, ts->pen_config.max_x - 1, 0, 0);
+ 			input_set_abs_params(ts->pen_input_dev, ABS_Y, 0, ts->pen_config.max_y - 1, 0, 0);
++			/* OPD2407: libinput requires tablet resolution (~296 PPI * 10x subpixel = 117 units/mm) */
++			input_abs_set_res(ts->pen_input_dev, ABS_X, 117);
++			input_abs_set_res(ts->pen_input_dev, ABS_Y, 117);
+ 			input_set_abs_params(ts->pen_input_dev, ABS_PRESSURE, 0, ts->pen_config.max_pressure - 1, 0, 0);
+ 			input_set_abs_params(ts->pen_input_dev, ABS_DISTANCE, 0, 1, 0, 0);
+ 			input_set_abs_params(ts->pen_input_dev, ABS_TILT_X, -(ts->pen_config.tilt_x_max), ts->pen_config.tilt_x_max, 0, 0);

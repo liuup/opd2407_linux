@@ -1,0 +1,13 @@
+--- mmqos-mtk.c.orig	2026-12-14 21:03:15.365343746 +0000
++++ mmqos-mtk.c	2026-12-14 21:03:22.658459578 +0000
+@@ -357,6 +357,10 @@
+ 
+ void mtk_mmqos_is_dualpipe_enable(bool is_enable)
+ {
++	if (IS_ERR_OR_NULL(gmmqos)) {
++		pr_notice("%s: mmqos not ready\n", __func__);
++		return;
++	}
+ 	gmmqos->dual_pipe_enable = is_enable;
+ 	pr_notice("%s: %d\n", __func__, gmmqos->dual_pipe_enable);
+ }

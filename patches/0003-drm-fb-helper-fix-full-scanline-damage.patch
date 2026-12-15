@@ -1,0 +1,11 @@
+--- a/drivers/gpu/drm/drm_fb_helper.c	2026-12-14 03:42:57.629147095 +0000
++++ b/drivers/gpu/drm/drm_fb_helper.c	2026-12-14 03:43:01.032138765 +0000
+@@ -728,7 +728,7 @@
+ 		 * the number of horizontal pixels that need an update.
+ 		 */
+ 		off_t bit_off = (off % line_length) * 8;
+-		off_t bit_end = (end % line_length) * 8;
++		off_t bit_end = (end % line_length) ? (end % line_length) * 8 : (off_t)line_length * 8; /* full-row write: end on next row start */
+ 
+ 		x1 = bit_off / info->var.bits_per_pixel;
+ 		x2 = DIV_ROUND_UP(bit_end, info->var.bits_per_pixel);

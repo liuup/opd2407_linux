@@ -1,0 +1,137 @@
+--- a/drivers/gpu/drm/tiny/simpledrm.c	2026-12-14 03:27:10.942294681 +0000
++++ b/drivers/gpu/drm/tiny/simpledrm.c	2026-12-14 03:33:23.159236033 +0000
+@@ -7,6 +7,8 @@
+ #include <linux/platform_device.h>
+ #include <linux/regulator/consumer.h>
+ 
++#include <asm/cacheflush.h>
++#include <linux/io.h>
+ #include <drm/drm_aperture.h>
+ #include <drm/drm_atomic.h>
+ #include <drm/drm_atomic_state_helper.h>
+@@ -16,6 +18,8 @@
+ #include <drm/drm_drv.h>
+ #include <drm/drm_fb_helper.h>
+ #include <drm/drm_format_helper.h>
++#include <drm/drm_framebuffer.h>
++#include <drm/drm_fourcc.h>
+ #include <drm/drm_gem_atomic_helper.h>
+ #include <drm/drm_gem_framebuffer_helper.h>
+ #include <drm/drm_gem_shmem_helper.h>
+@@ -208,6 +212,7 @@
+ 
+ 	/* memory management */
+ 	void __iomem *screen_base;
++	bool sysmem; /* OPD2407: framebuffer lives in (reserved) System RAM, cached map */
+ 
+ 	/* modesetting */
+ 	uint32_t formats[8];
+@@ -497,6 +502,23 @@
+ 		if (!drm_rect_intersect(&dst_clip, &damage))
+ 			continue;
+ 
++		if (sdev->sysmem && fb->format->cpp[0] == 4 && sdev->format->cpp[0] == 4) {
++			/* OPD2407: copy with alpha forced opaque, then clean dcache to PoC */
++			unsigned int x, y, w = drm_rect_width(&damage), h = drm_rect_height(&damage);
++			const u8 *src = (const u8 *)shadow_plane_state->data[0].vaddr +
++				damage.y1 * fb->pitches[0] + damage.x1 * 4;
++			u8 *dstp = (u8 *)(__force void *)sdev->screen_base +
++				dst_clip.y1 * sdev->pitch + dst_clip.x1 * 4;
++			for (y = 0; y < h; y++) {
++				const u32 *sl = (const u32 *)(src + y * fb->pitches[0]);
++				u32 *dl = (u32 *)(dstp + y * sdev->pitch);
++				for (x = 0; x < w; x++)
++					dl[x] = sl[x] | 0xff000000;
++				dcache_clean_poc((unsigned long)dl, (unsigned long)(dl + w));
++			}
++			continue;
++		}
++
+ 		iosys_map_incr(&dst, drm_fb_clip_offset(sdev->pitch, sdev->format, &dst_clip));
+ 		drm_fb_blit(&dst, &sdev->pitch, sdev->format->format, shadow_plane_state->data, fb,
+ 			    &damage);
+@@ -518,7 +540,14 @@
+ 		return;
+ 
+ 	/* Clear screen to black if disabled */
+-	memset_io(sdev->screen_base, 0, sdev->pitch * sdev->mode.vdisplay);
++	if (sdev->sysmem) {
++		void *p = (__force void *)sdev->screen_base;
++		size_t len = sdev->pitch * sdev->mode.vdisplay;
++		memset32(p, 0xff000000, len / 4);
++		dcache_clean_poc((unsigned long)p, (unsigned long)p + len);
++	} else {
++		memset_io(sdev->screen_base, 0, sdev->pitch * sdev->mode.vdisplay);
++	}
+ 
+ 	drm_dev_exit(idx);
+ }
+@@ -731,7 +760,19 @@
+ 		mem = res;
+ 	}
+ 
+-	screen_base = devm_ioremap_wc(&pdev->dev, mem->start, resource_size(mem));
++	if (region_intersects(mem->start, resource_size(mem), IORESOURCE_SYSTEM_RAM,
++			      IORES_DESC_NONE) != REGION_DISJOINT) {
++		/* OPD2407: bootloader framebuffer in reserved System RAM; ioremap refuses RAM */
++		void *va = devm_memremap(&pdev->dev, mem->start, resource_size(mem), MEMREMAP_WB);
++
++		if (IS_ERR(va))
++			return ERR_CAST(va);
++		screen_base = (__force void __iomem *)va;
++		sdev->sysmem = true;
++		drm_info(dev, "framebuffer %pr is System RAM, using cached mapping + dcache clean\n", mem);
++	} else {
++		screen_base = devm_ioremap_wc(&pdev->dev, mem->start, resource_size(mem));
++	}
+ 	if (!screen_base)
+ 		return ERR_PTR(-ENOMEM);
+ 	sdev->screen_base = screen_base;
+--- /dev/null	2026-12-14 01:13:16.606137003 +0000
++++ b/drivers/gpu/drm/tiny/opd2407_fb.c	2026-12-14 03:27:10.978294719 +0000
+@@ -0,0 +1,41 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * OPD2407: register the LK (bootloader) framebuffer as a simple-framebuffer
++ * so simpledrm can take it over.  Boot arg: opdfb=<phys>,<width>,<height>,<stride>
++ * e.g. opdfb=0xf93af000,2800,2000,11264  (format a8r8g8b8)
++ */
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/platform_device.h>
++#include <linux/platform_data/simplefb.h>
++
++static char *opdfb_arg __initdata;
++
++static int __init opdfb_setup(char *s)
++{
++	opdfb_arg = s;
++	return 1;
++}
++__setup("opdfb=", opdfb_setup);
++
++static int __init opdfb_init(void)
++{
++	struct simplefb_platform_data pd = { .format = "a8r8g8b8" };
++	unsigned long long base;
++	struct resource res;
++	struct platform_device *pdev;
++
++	if (!opdfb_arg)
++		return 0;
++	if (sscanf(opdfb_arg, "%llx,%u,%u,%u", &base, &pd.width, &pd.height, &pd.stride) != 4) {
++		pr_err("opdfb: bad arg \"%s\"\n", opdfb_arg);
++		return -EINVAL;
++	}
++	res = (struct resource)DEFINE_RES_MEM(base, (resource_size_t)pd.stride * pd.height);
++	pdev = platform_device_register_resndata(NULL, "simple-framebuffer", 0, &res, 1, &pd, sizeof(pd));
++	if (IS_ERR(pdev))
++		return PTR_ERR(pdev);
++	pr_info("opdfb: simple-framebuffer %pR %ux%u stride %u a8r8g8b8\n", &res, pd.width, pd.height, pd.stride);
++	return 0;
++}
++device_initcall(opdfb_init);
+--- a/drivers/gpu/drm/tiny/Makefile
++++ b/drivers/gpu/drm/tiny/Makefile
+@@ -17,0 +18 @@
++obj-$(CONFIG_DRM_SIMPLEDRM)		+= opd2407_fb.o

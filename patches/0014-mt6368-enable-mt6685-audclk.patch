@@ -1,0 +1,17 @@
+--- mt6368.c.pre0014	2026-12-14 23:27:52.953802153 +0000
++++ mt6368.c	2026-12-14 23:27:52.971802193 +0000
+@@ -23,6 +23,14 @@
+ #if IS_ENABLED(CONFIG_SND_SOC_MT6368_ACCDET)
+ #include "mt6368-accdet.h"
+ #endif
++/*
++ * OPD2407: the GKI-based config used for the native Linux build lacks CONFIG_MT6685_AUDCLK, so the codec
++ * never switched on the MT6685 26 MHz audio clock buffer (BBCK5): the ADCs had no clock, "adc calibration
++ * fail" and the microphones recorded pure zeros. Force the calls in; the symbols come from mt6685-audclk.ko.
++ */
++#ifndef CONFIG_MT6685_AUDCLK_MODULE
++#define CONFIG_MT6685_AUDCLK_MODULE 1
++#endif
+ #if IS_ENABLED(CONFIG_MT6685_AUDCLK)
+ #include <linux/mfd/mt6685-audclk.h>
+ #endif
