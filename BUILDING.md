@@ -201,6 +201,17 @@ It fetches Mesa at the commit pinned in the clone's `sources.lock`, applies the 
 `/opt/mesa-opd` and writes `scratch/gpu/mesa-opd/mesa-opd.tgz` and `rootfs/mesa-opd.tgz` (step 7 unpacks the latter
 into the image). On a running tablet: `tar -C / -xzf mesa-opd.tgz && ldconfig`, then restart lightdm.
 
+## 6c. gamescope + MangoHud (per-game resolution and performance overlay, used by `opd-game`)
+
+```sh
+tools/build_gamescope.sh     # needs the "mesabuild" container from 6b; ~10 min
+```
+
+Builds gamescope 3.17.1 (+ `patches/gamescope`), the newer wayland / libdrm / xkbcommon / pixman /
+wayland-protocols its wlroots needs, and MangoHud 0.8.4 with mangoapp (+ `patches/mangohud`) into `/opt/gamescope`
+and writes `scratch/gamescope/gamescope.tgz` and `rootfs/gamescope.tgz` (unpacked by step 7). On a running tablet:
+`tar -C / -xzf gamescope.tgz`; runtime packages are in `rootfs/build_rootfs.sh`.
+
 ## 7. Root filesystem image
 
 ```sh

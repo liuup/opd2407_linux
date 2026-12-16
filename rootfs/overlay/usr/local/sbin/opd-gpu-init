@@ -52,6 +52,8 @@ done < $ORDER
 H=/sys/kernel/ged/hal
 [ -n "$DVFS_LOADING_MODE" ] && echo "$DVFS_LOADING_MODE" > $H/dvfs_loading_mode 2>/dev/null
 [ -n "$MAX_OPP" ] && echo "$MAX_OPP" > $H/custom_upbound_gpu_freq 2>/dev/null
+# GPU load / clock readable for users (MangoHud performance overlay, opd-game hud=)
+chmod 0444 $H/gpu_utilization $H/current_freqency 2>/dev/null
 log "GPU stack up, /dev/mali0 present (dvfs_loading_mode $(cat $H/dvfs_loading_mode 2>/dev/null), max opp $(cat $H/custom_upbound_gpu_freq 2>/dev/null))"
 systemd-run --quiet --unit=opd-gpu-ok --on-active=$OK_DELAY /bin/sh -c "rm -f $PENDING; sync" ||
   log "could not schedule the crash-marker cleanup"

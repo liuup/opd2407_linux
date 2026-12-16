@@ -1,5 +1,5 @@
 #!/bin/sh
-# Flydigi APEX 5 (Switch mode "Pro Controller" / Xbox mode): the pad only stores the bond if the HID channels come up
+# Flydigi APEX 5 (Xbox mode 98:B6:E7:.., Switch mode "Pro Controller" 98:B6:E9:..): the pad only stores the bond if the HID channels come up
 # on the same connection right after pairing, so pair and connect back to back while the pairing link is still up.
 M=${1:-98:B6:E9:C6:3F:71}
 pkill -x btmon; btmon -w /root/pad_pair.btsnoop >/dev/null 2>&1 & BM=$!

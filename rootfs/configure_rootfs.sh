@@ -135,6 +135,11 @@ if [ -f /out/mesa-opd.tgz ]; then
   chroot $R ldconfig
 fi
 
+# gamescope (tools/build_gamescope.sh -> rootfs/gamescope.tgz) in /opt/gamescope, used by opd-game (gs=WxH)
+if [ -f /out/gamescope.tgz ]; then
+  tar -C $R -xzf /out/gamescope.tgz
+fi
+
 # per-user XFCE defaults: 2x HiDPI, hdpi window decorations, skip the panel first-run dialog
 H=$R/home/$USER_NAME
 X=$H/.config/xfce4/xfconf/xfce-perchannel-xml

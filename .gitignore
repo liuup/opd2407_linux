@@ -76,6 +76,9 @@ scratch/gpu/mesa-ref/
 scratch/gpu/mesa-opd/
 scratch/gpu/zerocopy/vblank_test
 rootfs/mesa-opd.tgz
+rootfs/gamescope.tgz
+scratch/gamescope/*.tgz
+scratch/gamescope/shots/
 scratch/gpu/bw/vk_bw
 scratch/fex/
 scratch/vnc/*.ppm
@@ -83,3 +86,4 @@ scratch/vnc/*.png
 scratch/gpu/bw/vk_flops
 scratch/bt/src/
 scratch/bluez/
+scratch/gpu/fps/xdamage_fps

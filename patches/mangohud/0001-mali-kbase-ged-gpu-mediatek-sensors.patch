@@ -1,0 +1,231 @@
+MangoHud: Mali kbase GPU stats from the MediaTek GED HAL, soc_max CPU temperature, "battery" power supply
+
+- gpu_kbase.h: Mali kbase has no DRM node and no fdinfo; one GPU backed by /sys/kernel/ged/hal/gpu_utilization
+  (load) + current_freqency (clock) and the gpu* thermal zones (ignored while they read -274 C).
+- cpu.cpp: MediaTek thermal zone "soc_max" as the CPU temperature.
+- battery.cpp: also power supplies of type Battery with System scope (MediaTek "battery", not BAT*).
+
+diff --git a/src/battery.cpp b/src/battery.cpp
+index 1612bff..5f719cb 100644
+--- a/src/battery.cpp
++++ b/src/battery.cpp
+@@ -1,6 +1,7 @@
+ #include <spdlog/spdlog.h>
+ #include <filesystem.h>
+ #include "battery.h"
++#include <fstream>
+ 
+ namespace fs = ghc::filesystem;
+ using namespace std;
+@@ -13,7 +14,10 @@ void BatteryStats::numBattery() {
+     fs::path path("/sys/class/power_supply/");
+     for (auto& p : fs::directory_iterator(path)) {
+         string fileName = p.path().filename();
+-        if (fileName.find("BAT") != std::string::npos) {
++        // also e.g. MediaTek "battery": type Battery with System scope (HID gamepads report Device scope)
++        auto rd = [&](const char* f) { std::ifstream in(p.path() / f); std::string l; std::getline(in, l); return l; };
++        if (fileName.find("BAT") != std::string::npos ||
++            (rd("type") == "Battery" && rd("scope") == "System")) {
+             battPath[batteryCount] = p.path();
+             batteryCount += 1;
+         }
+diff --git a/src/cpu.cpp b/src/cpu.cpp
+index f46faba..b250aee 100644
+--- a/src/cpu.cpp
++++ b/src/cpu.cpp
+@@ -548,7 +548,8 @@ static void check_thermal_zones(std::string& path, std::string& input) {
+             continue;
+ 
+         std::string type = read_line(d / "type");
+-        if (type.substr(0, 6) != "cpuss-")
++        // MediaTek: soc_max = hottest of the CPU/SoC sensors
++        if (type.substr(0, 6) != "cpuss-" && type != "soc_max")
+             continue;
+ 
+         path = d.path();
+diff --git a/src/gpu.cpp b/src/gpu.cpp
+index 3c00a69..1b0e267 100644
+--- a/src/gpu.cpp
++++ b/src/gpu.cpp
+@@ -24,6 +24,12 @@ GPUS::GPUS(const overlay_params* early_params) {
+         }
+     }
+ 
++    // Mali kbase (e.g. MediaTek) has no DRM node at all: one GPU backed by the GED HAL
++    if (gpu_entries.empty() && GPU_kbase::present()) {
++        available_gpus.emplace_back(std::make_shared<GPU>("mali0", 0x13b5, 0, "", "mali_kbase"));
++        SPDLOG_DEBUG("GPU Found: Mali kbase (GED HAL)");
++    }
++
+     // Now process the sorted GPU entries
+     uint8_t idx = 0, total_active = 0;
+ 
+diff --git a/src/gpu.h b/src/gpu.h
+index 675d64f..d9b9948 100644
+--- a/src/gpu.h
++++ b/src/gpu.h
+@@ -16,6 +16,7 @@
+ #include "nvidia.h"
+ #include "gpu_metrics_util.h"
+ #include "gpu_fdinfo.h"
++#include "gpu_kbase.h"
+ 
+ class GPU {
+     public:
+@@ -24,6 +25,7 @@ class GPU {
+         std::unique_ptr<NVIDIA> nvidia = nullptr;
+         std::unique_ptr<AMDGPU> amdgpu = nullptr;
+         std::unique_ptr<GPU_fdinfo> fdinfo = nullptr;
++        std::unique_ptr<GPU_kbase> kbase = nullptr;
+         bool is_active = false;
+         std::string pci_dev;
+         uint32_t vendor_id = 0;
+@@ -48,6 +50,9 @@ class GPU {
+                     driver == "msm_dpu" || driver == "msm_drm"
+                 )
+                     fdinfo = std::make_unique<GPU_fdinfo>(driver, pci_dev, drm_node);
++
++                if (driver == "mali_kbase")
++                    kbase = std::make_unique<GPU_kbase>();
+         }
+ 
+         gpu_metrics get_metrics() {
+@@ -60,6 +65,9 @@ class GPU {
+             if (fdinfo)
+                 this->metrics = fdinfo->copy_metrics();
+ 
++            if (kbase)
++                this->metrics = kbase->copy_metrics();
++
+             return metrics;
+         };
+ 
+@@ -80,6 +88,9 @@ class GPU {
+ 
+             if (fdinfo)
+                 fdinfo->pause();
++
++            if (kbase)
++                kbase->pause();
+         }
+ 
+         void resume() {
+@@ -91,6 +102,9 @@ class GPU {
+ 
+             if (fdinfo)
+                 fdinfo->resume();
++
++            if (kbase)
++                kbase->resume();
+         }
+ 
+         bool is_apu() {
+diff --git a/src/gpu_kbase.h b/src/gpu_kbase.h
+new file mode 100644
+index 0000000..ebd0775
+--- /dev/null
++++ b/src/gpu_kbase.h
+@@ -0,0 +1,103 @@
++#pragma once
++// Mali kbase (MediaTek): no DRM node and no fdinfo; load and clock come from the GED HAL in sysfs,
++// temperature from the "gpu1"/"gpu2" thermal zones (they read -274 C while the GPU is powered down).
++#include <atomic>
++#include <chrono>
++#include <condition_variable>
++#include <cstdio>
++#include <mutex>
++#include <string>
++#include <thread>
++#include <vector>
++#include <algorithm>
++#include <dirent.h>
++#include <pthread.h>
++#include <unistd.h>
++#include "gpu_metrics_util.h"
++
++#define KBASE_GED "/sys/kernel/ged/hal/"
++
++class GPU_kbase {
++public:
++    static bool present() { return access(KBASE_GED "gpu_utilization", R_OK) == 0; }
++
++    GPU_kbase() {
++        if (DIR* dir = opendir("/sys/class/thermal")) {
++            while (dirent* e = readdir(dir)) {
++                std::string zone = std::string("/sys/class/thermal/") + e->d_name;
++                if (read_str(zone + "/type").rfind("gpu", 0) == 0)
++                    temp_inputs.push_back(zone + "/temp");
++            }
++            closedir(dir);
++        }
++        thread = std::thread(&GPU_kbase::main_thread, this);
++        pthread_setname_np(thread.native_handle(), "mangohud-kbase");
++    }
++    ~GPU_kbase() {
++        stop_thread = true;
++        cond_var.notify_one();
++        if (thread.joinable())
++            thread.join();
++    }
++    gpu_metrics copy_metrics() const {
++        std::lock_guard<std::mutex> lock(metrics_mutex);
++        return metrics;
++    }
++    void pause() { paused = true; cond_var.notify_one(); }
++    void resume() { paused = false; cond_var.notify_one(); }
++
++private:
++    std::thread thread;
++    std::condition_variable cond_var;
++    std::atomic<bool> stop_thread{false};
++    std::atomic<bool> paused{false};
++    mutable std::mutex metrics_mutex;
++    gpu_metrics metrics;
++    std::vector<std::string> temp_inputs;
++    int last_temp = 0;
++
++    static std::string read_str(const std::string& path) {
++        char buf[128] = {};
++        FILE* f = fopen(path.c_str(), "r");
++        if (!f)
++            return "";
++        size_t n = fread(buf, 1, sizeof(buf) - 1, f);
++        fclose(f);
++        std::string s(buf, n);
++        while (!s.empty() && (s.back() == '\n' || s.back() == ' '))
++            s.pop_back();
++        return s;
++    }
++
++    void main_thread() {
++        while (!stop_thread) {
++            int load_sum = 0, clock_sum = 0, n = 0;
++            // GED's utilization is a short window: average a few samples per update
++            for (int i = 0; i < 5 && !stop_thread; i++) {
++                int load = 0, opp = 0, khz = 0;
++                if (sscanf(read_str(KBASE_GED "gpu_utilization").c_str(), "%d", &load) == 1 &&
++                    sscanf(read_str(KBASE_GED "current_freqency").c_str(), "%d %d", &opp, &khz) == 2) {
++                    load_sum += load;
++                    clock_sum += khz / 1000;
++                    n++;
++                }
++                std::this_thread::sleep_for(std::chrono::milliseconds(METRICS_UPDATE_PERIOD_MS / 5));
++            }
++            int temp = -1000;
++            for (auto& t : temp_inputs) {
++                int v = 0;
++                if (sscanf(read_str(t).c_str(), "%d", &v) == 1 && v > -100000)
++                    temp = std::max(temp, v / 1000);
++            }
++            std::unique_lock<std::mutex> lock(metrics_mutex);
++            if (n) {
++                metrics.load = load_sum / n;
++                metrics.CoreClock = clock_sum / n;
++            }
++            if (temp > -1000)
++                last_temp = temp;   // keep the last valid value while the GPU sleeps
++            metrics.temp = last_temp;
++            cond_var.wait(lock, [this]() { return !paused || stop_thread; });
++        }
++    }
++};

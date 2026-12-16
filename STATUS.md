@@ -418,6 +418,12 @@ Tablet: OPD2407 (MT6897), Android 15 on slot A (untouched). Linux boots from slo
   First launch (prefix creation) ~4 min. `GALLIUM_HUD` FPS at 2240x1600 window (Windowed, vsync off) on the 2800x2000 desktop: main menu ~135,
   in a round avg 100 (p5 82, p50 102, 176 samples), collection overlay with heavy blur ~36. Game process ~210 % CPU,
   Xorg ~40 %; SoC 81 C, battery ~-1.47 A; Steam + game 5.9 GB RAM + 1 GB zram.
+- `opd-game %command%` (launch option for every game): raises the game's first window once -- Steam Big Picture
+  stays fullscreen on top on X11, so games (e.g. Stardew Valley, native x86 Linux build, GL thunk) ran hidden behind
+  it; BPM "Resume" itself raises the game fine. Per-game `gs=WxH` (gamescope, below) or `res=WxH` (-> opd-lowres)
+  from `~/.config/opd-game.conf`.
+  Steam's slow downloads (~10 Mbps vs ~50-110 Mbps raw Wi-Fi): `~/.local/share/Steam/steam_dev.cfg` with
+  `@nClientDownloadEnableHTTP2PlatformLinux 0` + `@fDownloadRateImprovementToAddAnotherConnection 1.0` (untested yet).
 - Kernel panic (12-16) on an Xorg GPU fault while an x86 glmark2 ran on the GL thunk: kcpu FENCE_SIGNAL timeout ->
   `kbasep_csf_sync_kcpu_dump_locked` sums `snprintf` returns past its 256-byte buffer -> UBSAN bounds BRK. Fixed by
   `patches/0020` (`scnprintf`). The underlying glamor fault is not investigated.
@@ -429,16 +435,48 @@ Tablet: OPD2407 (MT6897), Android 15 on slot A (untouched). Linux boots from slo
   script always switches via another refresh rate (60 <-> 120). Kernel fix (skip the copy when !enable) still TODO.
   Balatro borderless at 1400x1000: menu ~210 fps (was ~135), collection overlay ~150 (was ~36), in a round avg 112
   (p5 84, was 100) -> in-game is CPU bound (game ~170-210 % CPU under FEX), not GPU. SoC ~80 C, ~-1.6 A, vsync off.
+- gamescope (12-16, `tools/build_gamescope.sh` -> `/opt/gamescope`, 3.17.1): nested on Xorg (SDL backend, PanVK
+  swapchain to Xorg via DRI3), per game `gs=WxH` in `~/.config/opd-game.conf` -> `gamescope -w W -h H -W 2800 -H 2000 -f -- <game>`
+  (plain bilinear scaling, no upscaler by default; optional `filter=fsr|nis|nearest|pixel`, `sharp=N`). wlroots 0.20 needs
+  newer wayland/libdrm/xkbcommon/pixman/wayland-protocols than trixie -> built into /opt/gamescope (rpath).
+  `patches/gamescope/0001`: PanVK-kbase has no DRM node ("physical device has no render node") -> use the
+  mediatek-drm KMS node (card1) as the dma-buf main device (Xwayland then runs glamor on zink via GBM, DRI3 +
+  Present inside gamescope) and skip explicit sync (mediatek-drm has no syncobj). From Steam's FEX shell the native
+  gamescope starts fine and runs the x86 game via binfmt.
+  Stardew Valley title screen (game caps at 60): native 2800x2000 60.1 fps; gamescope 1400x1000 linear 59.9, FSR
+  54.9 (FSR pass costs a few fps on this GPU). Do not use `-r` (nested refresh): with `-r 60` every config dropped
+  to ~47 fps (timer vblank vs the game's vsync). vkcube through the whole chain ~110 fps uncapped. GED GPU load
+  reads 93-98 % in every case (also native), so it is no headroom measure here. One Stardew segfault in ~15 launches
+  (FEX side, not reproduced since).
+- Performance overlay (12-16): MangoHud 0.8.4 `mangoapp` (what SteamOS' Performance Overlay is) built with
+  gamescope into /opt/gamescope; opd-game passes `--mangoapp` unless `hud=off`. mangoapp is a separate native
+  process fed frame times by gamescope, so x86 games under FEX need nothing injected. `/etc/MangoHud.conf`: one
+  horizontal bar on the top edge, `offset_x=100` so the rounded panel corner does not cut it (MangoHud's top-center
+  shifts a horizontal bar left by `table_columns * 64` px), font 36; FPS + frametime, CPU load/clock/temp, GPU
+  load/clock/temp, RAM, battery % + W; live reload on edit, Right Shift + F12 toggles. `patches/mangohud/0001`:
+  GPU via the GED HAL (`gpu_utilization`, `current_freqency`, made 0444 by opd-gpu-init; `gpu1/2` zones read
+  -274 C while the GPU is off), `soc_max` as CPU temp, `battery` (type Battery, scope System) instead of BAT*.
+  Stardew title: GPU 97-98 % 1400 MHz, SoC 74-81 C, ~5-6 W, 55-63 fps. FEX stats (`fex_stats`) stay empty: this
+  FEX build publishes no stats shm. Once (first try) the bar did not appear in an upscaled fullscreen gamescope;
+  not reproduced in 6 later starts.
+- Crash capture (12-16): `debug=on` in opd-game.conf runs the game as a child of opd-game and writes
+  `~/opd-game-logs/<appid>-<time>.{env.txt,out.log,fex.log,dotnet.*,core}` (FEX_SILENTLOG=0/FEX_OUTPUTLOG, .NET
+  crash report + minidump, `ulimit -c` 3 GB; core_pattern is plain `core`, moved out of the game dir; a FEX core is
+  sparse: 1.7 GB apparent, 6.6 MB on disk for a crashed bash). Stardew Valley segfaulted (SIGSEGV, no kernel/GPU
+  message, no .NET error log) ~1 min after start while picking a save in the load menu, launched from Steam
+  without opd-game; also once in ~15 test launches.
 
-## Game controller over Bluetooth (12-16) -- Flydigi APEX 5 works in Switch mode
-- Works: Switch mode ("Pro Controller", classic BT, 057e:2009) -> built-in `hid-nintendo`: "Nintendo Switch Pro
-  Controller" (event5, IMU event6), all buttons/sticks/D-pad verified, battery reported, reconnects with HOME.
+## Game controller over Bluetooth (12-16) -- Flydigi APEX 5 works in Xbox and Switch mode
+- Xbox (PC) mode ("Xbox Wireless Controller", 045e:02e0 fw 0903, classic BT) -> built-in `hid-microsoft`: event5
+  (+kbd for the guide key), sticks 0..65535, analog triggers ABS_Z/ABS_RZ 0..1020, D-pad hat, buttons verified.
+  Preferred (Xbox layout, analog triggers).
+- Switch mode ("Pro Controller", 057e:2009) -> built-in `hid-nintendo`: "Nintendo Switch Pro Controller" (event5,
+  IMU event6), digital ZL/ZR. Each mode has its own BT address; both bonds can coexist. Reconnect: press HOME.
   Steam needs hidraw/uinput access: `/etc/udev/rules.d/60-steam-{input,vr}.rules` (copied from steam.deb, overlay).
-- Pairing quirk (all modes): the pad keeps the bond only if the HID channels come up on the pairing connection.
-  Procedure (`scratch/bt/pad_pair.sh <MAC>`): pad in Re-pairing, `bluetoothctl trust`, `pair`, `connect` back to back;
-  the pad then drops and reconnects ~5 s later opening HID itself. GUI pairing (blueman) alone leaves it "pairing".
-- Xbox mode ("Xbox Wireless Controller", 045e:02e0, classic BT): host-opened HID channels work, then the pad opens a
-  second set reusing a source CID still in use -> kernel refuses ("Source CID already allocated") -> drop. Not fixed.
+- Pairing quirk (both modes): the pad keeps the bond only if the HID channels come up on the pairing connection.
+  Procedure (`scratch/bt/pad_pair.sh <MAC>`): pad in Connect -> Re-pairing, `bluetoothctl trust`, `pair`, `connect`
+  back to back; the pad then drops (it opens a second HID channel set reusing a busy source CID -> refused) and
+  reconnects ~5 s later opening HID itself. GUI pairing (blueman) alone leaves the pad in "pairing".
 - BLE mode ("Flydigi APEX 5", HOGP): legacy SMP, encryption OK, but the pad never distributes its keys -> SMP
   timeout. It also crashed bluetoothd 5.82 (SIGSEGV in discovery_op_complete, the pad hides its HID service until
   encrypted) -> `patches/bluez/0001` = upstream a338533f913b, `tools/build_bluez.sh` -> bluez 5.82-1.1+opd1

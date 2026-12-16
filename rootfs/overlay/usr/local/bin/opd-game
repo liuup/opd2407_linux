@@ -1,0 +1,101 @@
+#!/bin/sh
+# Steam launch option for every game:   opd-game %command%
+#
+# 1. Brings each new game window to the front once. On X11, Steam Big Picture stays fullscreen on top when it starts
+#    a game, so the game runs hidden behind it. Only the first appearance of a window is raised, so going back to
+#    Big Picture with the guide button and "Resume" keep working.
+# 2. Per-game settings from ~/.config/opd-game.conf (keyed by Steam app id, "default" for all games):
+#        # appid    settings
+#        413150     gs=1400x1000
+#        default    res=off
+#    gs=WxH       run the game in gamescope (/opt/gamescope) at WxH, scaled fullscreen to the panel (Steam Deck
+#                 style). Plain scaling by default, no upscaler; opt in per game with
+#                 filter=fsr|nis|sgsr|nearest|pixel|linear and sharp=0..20 (FSR/NIS sharpness, 0 = max).
+#                 gamescope's -r (nested refresh) is not used: it breaks frame pacing nested.
+#    hud=on|off   performance bar on the top edge in gamescope games (mangoapp, /etc/MangoHud.conf), default on
+#    res=WxH      instead lower the whole X screen and let the display scale it (opd-lowres); off = native.
+#    debug=on     crash capture into ~/opd-game-logs/<appid>-<time>.*: game stdout/stderr (.out.log), FEX log
+#                 (.fex.log), .NET crash report/minidump (.dotnet.*), core dump (core.*, from the game's working
+#                 dir, up to 3 GB) and the exit status.
+#
+# Test the raise logic on a running game: opd-game --watch <pid of the launch wrapper or reaper>
+: "${DISPLAY:=:0}"; export DISPLAY
+
+descendants() { # all descendant pids of $1 (inclusive)
+	ps -eo pid=,ppid= | awk -v r="$1" '{c[$2]=c[$2]" "$1} END{q=r; out=r; while(q!=""){split(q,a," "); q=""; for(i in a){n=split(c[a[i]],k," "); for(j=1;j<=n;j++){out=out" "k[j]; q=q" "k[j]}}} print out}'
+}
+
+raise_watch() { # $1 root pid; raise every new window owned by a descendant once, for up to 15 min
+	root=$1; raised=" "; end=$(( $(date +%s) + 900 ))
+	while kill -0 "$root" 2>/dev/null && [ "$(date +%s)" -lt "$end" ]; do
+		sleep 1
+		pids=" $(descendants "$root") "
+		for w in $(xprop -root _NET_CLIENT_LIST 2>/dev/null | sed 's/.*# //; s/,//g'); do
+			case "$raised" in *" $w "*) continue ;; esac
+			p=$(xprop -id "$w" _NET_WM_PID 2>/dev/null | awk '{print $3}')
+			case "$pids" in *" $p "*) ;; *) continue ;; esac
+			sleep 0.5; xdotool windowactivate "$w" 2>/dev/null; raised="$raised$w "
+			echo "opd-game: raised window $w ($(xdotool getwindowname "$w" 2>/dev/null))" >&2
+		done
+	done
+}
+
+if [ "$1" = --watch ]; then raise_watch "$2"; exit; fi
+[ $# -gt 0 ] || { echo "usage: opd-game <command...>   (Steam: opd-game %command%)" >&2; exit 2; }
+
+app=${SteamAppId:-${STEAM_COMPAT_APP_ID:-0}}
+conf=${XDG_CONFIG_HOME:-$HOME/.config}/opd-game.conf
+get() { # get <key> <fallback>: value from the "default" line, overridden by the app's line
+	val=$2
+	[ -r "$conf" ] || { echo "$val"; return; }
+	for k in default "$app"; do
+		v=$(awk -v k="$k" -v key="$1=" '$1==k {for(i=2;i<=NF;i++) if(index($i,key)==1) print substr($i,length(key)+1)}' "$conf" | tail -1)
+		[ -n "$v" ] && val=$v
+	done
+	echo "$val"
+}
+res=$(get res off); gs=$(get gs off); filter=$(get filter ""); sharp=$(get sharp ""); hud=$(get hud on)
+GS=/opt/gamescope/bin/gamescope
+
+raise_watch $$ &
+set -- "$@"; run=direct
+case $gs in
+	off|"") ;;
+	*x*)
+		if [ -x "$GS" ]; then
+			panel=$(xrandr --current 2>/dev/null | awk '/\*/ {print $1; exit}'); panel=${panel:-2800x2000}
+			# native binary started from Steam's (FEX) shell: drop the x86 overlay preload for gamescope itself
+			set -- env -u LD_PRELOAD PATH="/opt/gamescope/bin:$PATH" "$GS" \
+				-w "${gs%x*}" -h "${gs#*x}" -W "${panel%x*}" -H "${panel#*x}" -f \
+				${filter:+-F "$filter"} ${sharp:+--sharpness "$sharp"} $([ "$hud" = on ] && echo --mangoapp) \
+				-- env LD_PRELOAD="${LD_PRELOAD:-}" "$@"
+			run=gamescope
+		else
+			echo "opd-game: $GS missing, running natively" >&2
+		fi ;;
+esac
+if [ $run = direct ]; then
+	case $res in off|"") ;; *) set -- opd-lowres "$res" "$@" ;; esac
+fi
+echo "opd-game: app $app: $*" >&2
+
+[ "$(get debug off)" = on ] || exec "$@"
+
+# debug: run the game as a child so the crash artefacts can be collected afterwards
+logs=$HOME/opd-game-logs; mkdir -p "$logs"
+base=$logs/$app-$(date +%Y%m%d-%H%M%S)
+mark=$base.start; : > "$mark"
+ulimit -c 3145728 2>/dev/null      # KiB
+export FEX_SILENTLOG=0 FEX_OUTPUTLOG="$base.fex.log"
+export DOTNET_DbgEnableMiniDump=1 DOTNET_DbgMiniDumpType=1 DOTNET_EnableCrashReport=1 \
+	DOTNET_DbgMiniDumpName="$base.dotnet.%p.dmp"
+echo "opd-game: debug on, logs: $base.*" >&2
+{ echo "app $app  cwd $PWD  $(date)"; echo "cmd: $*"; env | sort; } > "$base.env.txt"
+"$@" > "$base.out.log" 2>&1
+rc=$?
+echo "exit status $rc$([ $rc -gt 128 ] && echo " (signal $((rc - 128)))")  $(date)" | tee -a "$base.env.txt" >&2
+find "$PWD" -maxdepth 1 -name 'core*' -newer "$mark" -type f 2>/dev/null | while read -r c; do
+	mv "$c" "$base.$(basename "$c")" && echo "opd-game: core dump -> $base.$(basename "$c")" >&2
+done
+rm -f "$mark"
+exit $rc

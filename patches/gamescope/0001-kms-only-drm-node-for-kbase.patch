@@ -1,0 +1,85 @@
+gamescope: use a display-only KMS node when the Vulkan device has no DRM node
+
+PanVK-kbase (Mali kbase, /dev/mali0) reports hasPrimary = hasRender = false. Nested gamescope only needs the
+node as the dma-buf main device for clients (Xwayland glamor via GBM/zink on mediatek-drm) and for syncobjs:
+fall back to the first non-simpledrm KMS card (GAMESCOPE_DRM_NODE overrides) and only offer explicit sync
+when the node has DRM_CAP_SYNCOBJ_TIMELINE (mediatek-drm has no syncobj).
+
+diff --git a/src/rendervulkan.cpp b/src/rendervulkan.cpp
+index d411417..337ea47 100644
+--- a/src/rendervulkan.cpp
++++ b/src/rendervulkan.cpp
+@@ -33,6 +33,7 @@
+ #include "wlr_end.hpp"
+ 
+ #include "rendervulkan.hpp"
++#include <xf86drm.h>
+ #include "main.hpp"
+ #include "steamcompmgr.hpp"
+ #include "log.hpp"
+@@ -485,10 +486,37 @@ bool CVulkanDevice::createDevice()
+ 			return false;
+ 		}
+ 		if ( !drmProps.hasRender ) {
+-			vk_log.errorf( "physical device has no render node" );
+-			return false;
++			// Mali kbase (PanVK-kbase) has no DRM node at all. Hand out a display-only KMS
++			// node instead: it is only the dma-buf "main device" for clients (Xwayland
++			// glamor via GBM/zink) and the syncobj fd (explicit sync is gated on the cap).
++			const char *pszNode = getenv( "GAMESCOPE_DRM_NODE" );
++			char szCard[64];
++			for ( int i = 0; !pszNode && i < 8; i++ )
++			{
++				snprintf( szCard, sizeof( szCard ), "/dev/dri/card%d", i );
++				int fd = open( szCard, O_RDWR | O_CLOEXEC );
++				if ( fd < 0 )
++					continue;
++				drmVersion *pVer = drmGetVersion( fd );
++				bool bUse = pVer && strcmp( pVer->name, "simpledrm" ) != 0 && drmIsKMS( fd );
++				if ( pVer )
++					drmFreeVersion( pVer );
++				close( fd );
++				if ( bUse )
++					pszNode = szCard;
++			}
++			if ( !pszNode ) {
++				vk_log.errorf( "physical device has no render node" );
++				return false;
++			}
++			m_drmRendererFd = open( pszNode, O_RDWR | O_CLOEXEC );
++			if ( m_drmRendererFd < 0 ) {
++				vk_log.errorf_errno( "failed to open %s", pszNode );
++				return false;
++			}
++			vk_log.infof( "physical device has no DRM node, using %s", pszNode );
+ 		}
+-
++		else {
+ 		dev_t renderDevId = makedev( drmProps.renderMajor, drmProps.renderMinor );
+ 		drmDevice *drmDev = nullptr;
+ 		if (drmGetDeviceFromDevId(renderDevId, 0, &drmDev) != 0) {
+@@ -505,6 +533,8 @@ bool CVulkanDevice::createDevice()
+ 			return false;
+ 		}
+ 
++		}
++
+ 		if ( drmProps.hasPrimary ) {
+ 			m_bHasDrmPrimaryDevId = true;
+ 			m_drmPrimaryDevId = makedev( drmProps.primaryMajor, drmProps.primaryMinor );
+diff --git a/src/wlserver.cpp b/src/wlserver.cpp
+index b0a7fdf..991d710 100644
+--- a/src/wlserver.cpp
++++ b/src/wlserver.cpp
+@@ -2738,7 +2738,10 @@ bool wlserver_init( void ) {
+ 	// Someday, he will be purged.
+ 	wlr_drm_create(wlserver.display, wlserver.wlr.renderer);
+ 
+-	if ( GetBackend()->SupportsExplicitSync() )
++	uint64_t ulSyncobjTimeline = 0;
++	if ( drmGetCap( wlr_renderer_get_drm_fd( wlserver.wlr.renderer ), DRM_CAP_SYNCOBJ_TIMELINE, &ulSyncobjTimeline ) != 0 || !ulSyncobjTimeline )
++		wl_log.infof( "DRM node has no timeline syncobj, explicit sync disabled" );
++	else if ( GetBackend()->SupportsExplicitSync() )
+ 	{
+ 		create_explicit_sync();
+ 		wl_log.infof( "Using explicit sync when available" );
