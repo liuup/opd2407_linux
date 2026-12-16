@@ -80,3 +80,6 @@ scratch/gpu/bw/vk_bw
 scratch/fex/
 scratch/vnc/*.ppm
 scratch/vnc/*.png
+scratch/gpu/bw/vk_flops
+scratch/bt/src/
+scratch/bluez/

@@ -1,0 +1,38 @@
+diff --git a/ThunkLibs/include/common/Host.h b/ThunkLibs/include/common/Host.h
+index 8415099..44a235e 100644
+--- a/ThunkLibs/include/common/Host.h
++++ b/ThunkLibs/include/common/Host.h
+@@ -5,6 +5,33 @@ $end_info$
+ */
+ 
+ #pragma once
++
++#include <cstdlib>
++#include <cstring>
++
++// pressure-vessel (Steam Linux Runtime) points VK_ICD_FILENAMES / VK_DRIVER_FILES and the layer paths at the guest
++// (x86) ICDs and layers. Host libraries in this process (the Vulkan loader, and Zink behind the GL/EGL thunks) read
++// the same environment, cannot load those and end up without a driver. Replace them with the host ICDs:
++// FEX_HOST_VK_DRIVER_FILES if set, else drop the overrides so the host loader uses its default search paths.
++// Included by every host thunk library; running it more than once is harmless.
++__attribute__((constructor)) static void FEXHostVulkanEnvFixup() {
++  const char* HostFiles = getenv("FEX_HOST_VK_DRIVER_FILES");
++  auto IsGuestPath = [](const char* Name) {
++    const char* Value = getenv(Name);
++    return Value && strstr(Value, "pressure-vessel");
++  };
++  if (!HostFiles && !IsGuestPath("VK_ICD_FILENAMES") && !IsGuestPath("VK_DRIVER_FILES")) {
++    return;
++  }
++  static const char* const Names[] = {"VK_ICD_FILENAMES",  "VK_DRIVER_FILES",        "VK_ADD_DRIVER_FILES",       "VK_LAYER_PATH",
++                                      "VK_ADD_LAYER_PATH", "VK_IMPLICIT_LAYER_PATH", "VK_ADD_IMPLICIT_LAYER_PATH"};
++  for (const char* Name : Names) {
++    unsetenv(Name);
++  }
++  if (HostFiles && *HostFiles) {
++    setenv("VK_DRIVER_FILES", HostFiles, 1);
++  }
++}
+ #include <array>
+ #include <cstdint>
+ #include <cstdio>

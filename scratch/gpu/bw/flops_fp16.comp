@@ -1,0 +1,17 @@
+#version 450
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+// 16 independent FMA chains per thread (4 x vec4), 8x unrolled -> 256 FLOP per loop iteration per thread
+layout(local_size_x = 256) in;
+layout(std430, binding = 0) writeonly buffer Dst { vec4 dst[]; };
+layout(push_constant) uniform P { uint n; uint iters; } p;
+void main() {
+  float16_t s = float16_t(gl_GlobalInvocationID.x & 255u) * float16_t(1e-3);
+  f16vec4 a0 = f16vec4(s, s + 1.0hf, s + 2.0hf, s + 3.0hf), a1 = a0 + 0.5hf, a2 = a0 + 0.25hf, a3 = a0 + 0.125hf;
+  f16vec4 m = f16vec4(0.999hf), c = f16vec4(1e-3hf);
+  for (uint i = 0u; i < p.iters; i++) {
+    for (int u = 0; u < 8; u++) {
+      a0 = fma(a0, m, c); a1 = fma(a1, m, c); a2 = fma(a2, m, c); a3 = fma(a3, m, c);
+    }
+  }
+  dst[gl_GlobalInvocationID.x] = vec4(a0 + a1 + a2 + a3);
+}

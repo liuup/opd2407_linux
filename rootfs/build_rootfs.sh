@@ -21,7 +21,7 @@ apt-get install -y --no-install-recommends \
   xfce4 xfce4-terminal xfce4-session xfwm4 xfdesktop4 xfce4-panel thunar \
   dbus-x11 dbus-user-session at-spi2-core adwaita-icon-theme fonts-dejavu-core fonts-wqy-microhei \
   lightdm lightdm-gtk-greeter x11vnc polkitd pkexec \
-  onboard xinput evtest unclutter-xfixes unclutter-startup \
+  onboard xinput evtest unclutter-xfixes unclutter-startup systemd-zram-generator \
   wpasupplicant iw wireless-regdb rfkill network-manager network-manager-applet bluez blueman \
   pipewire-audio libspa-0.2-bluetooth alsa-utils pavucontrol xfce4-pulseaudio-plugin upower xfce4-battery-plugin \
   firefox-esr curl htop usbutils pciutils file

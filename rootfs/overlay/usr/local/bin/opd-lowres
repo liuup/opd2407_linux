@@ -1,0 +1,36 @@
+#!/bin/sh
+# Run a command with the X screen at a lower resolution, scaled up to the panel by Xorg (RandR transform).
+#   opd-lowres 1400x1000 <command...>      (Steam launch option: opd-lowres 1400x1000 %command%)
+#   opd-lowres 1400x1000 | opd-lowres off  (just switch)
+# The panel keeps its native mode; only the X framebuffer shrinks. 1400x1000 is an exact 1/2 of 2800x2000.
+#
+# mediatek-drm quirk: mtk_drm_crtc_mode_check() writes the panel mode into the CRTC state even when the CRTC is
+# being disabled, so Xorg's "disable, then set the same mode again" fails ("active without enabled", EINVAL) and
+# leaves the output off. Every switch therefore goes through a different refresh rate first and then back.
+: "${DISPLAY:=:0}"; export DISPLAY
+OUT=${OPD_LOWRES_OUTPUT:-DSI-1}
+
+cur_rate() { xrandr | awk -v o="$OUT" '$1==o{f=1;next} f&&/^ /{for(i=2;i<=NF;i++) if($i~/\*/){gsub(/[*+]/,"",$i);print $i;exit}} f&&!/^ /{exit}'; }
+native() { xrandr | awk -v o="$OUT" '$1==o{getline; print $1; exit}'; }
+
+set_res() { # $1 = WxH or "off"
+	n=$(native); r=$(cur_rate); r=${r:-120}
+	case $r in 60|60.*) alt=120 ;; *) alt=60 ;; esac
+	if [ "$1" = off ]; then t="--transform none"; else t="--scale-from $1"; fi
+	xrandr --output "$OUT" --mode "$n" --rate "$alt" $t &&
+		xrandr --output "$OUT" --mode "$n" --rate "$r" $t && return 0
+	echo "opd-lowres: switch failed, restoring $n" >&2
+	xrandr --output "$OUT" --mode "$n" --rate "$alt" --transform none
+	xrandr --output "$OUT" --mode "$n" --rate "$r" --transform none
+	return 1
+}
+
+[ $# -ge 1 ] || { echo "usage: opd-lowres WxH|off [command...]" >&2; exit 2; }
+res=$1; shift
+case $res in off|[0-9]*x[0-9]*) ;; *) echo "opd-lowres: bad size $res" >&2; exit 2 ;; esac
+[ $# -eq 0 ] && { set_res "$res"; exit; }
+
+set_res "$res" || exec "$@"
+trap 'set_res off' EXIT
+trap 'exit 130' INT TERM HUP
+"$@"

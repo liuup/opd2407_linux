@@ -395,9 +395,57 @@ Tablet: OPD2407 (MT6897), Android 15 on slot A (untouched). Linux boots from slo
   high hints fall back low. Steam (`~/steam-pkg`, launcher 1.0.0.87, `FEXBash -c '.../bin_steam.sh -no-cef-sandbox'`)
   bootstraps, updates to the 64-bit client (steamrt64), steamwebhelper runs, store/library render, login works
   (steam ~97 GB VIRT, webhelper ~55 GB). Proton/Wine not tested yet.
-- Problems: the x86 Mesa in the rootfs cannot drive `mediatek` -> CEF GPU process exits, Steam UI is software rendered
-  (high CPU when scrolling). Next: FEX thunks (GL/Vulkan -> native `/opt/mesa-opd`). No swap: with Steam open only
-  ~3.6 GB is available -> add zram.
+- FEX thunks (12-16): `tools/build_fex.sh` now builds GL/EGL/Vulkan/drm/... thunks (guest x86 + i386, host arm64).
+  Enabled: GL, Vulkan, drm (`~/.fex-emu/Config.json` `ThunksDB`). x86 `vulkaninfo` -> PanVK, x86 `glxinfo` -> zink on
+  PanVK (GL 4.6, host Mesa 27), x86 `vkcube` renders; x86 `glxgears` 350-420 fps vs native 570-590.
+  EGL thunk left off: x86 `eglinfo` fails with `undefined symbol: eglGetConfigs`.
+- Steam runs its client in pressure-vessel (steamrt3c). Inside, the guest opens GL from
+  `/usr/lib/pressure-vessel/overrides/lib/x86_64-linux-gnu` -> `/var/pressure-vessel/gfx/main/...` and the env points
+  `VK_ICD_FILENAMES`/`VK_DRIVER_FILES`/layer paths at x86 ICDs, which the host Vulkan loader (in Zink and the Vulkan
+  thunk) also reads -> no driver. Fixes: `patches/fex/0001` (every host thunk lib drops those vars and sets
+  `VK_DRIVER_FILES=$FEX_HOST_VK_DRIVER_FILES`), `/etc/X11/Xsession.d/46opd-fex` exports
+  `FEX_HOST_VK_DRIVER_FILES=/opt/mesa-opd/share/vulkan/icd.d/panfrost_icd.aarch64.json`, user `ThunksDB.json`
+  (`/etc/skel/.fex-emu/`) adds the pressure-vessel gfx paths. Test x86 programs inside the container with
+  `.../steamrt64/pv-runtime/steam-runtime-steamrt/run -- <x86 binary>` (plain `glxinfo` there is the native arm64 one).
+- Steam UI now GPU composited: CEF `gl=egl-angle,angle=opengl`, renderer "ANGLE (zink ... Mali-G615 ...) Mesa 26.1.6"
+  = x86 Mesa (EGL not thunked) on the Vulkan thunk -> PanVK; `gpu_compositing: enabled`, no GPU faults. CPU on the
+  animated store page ~60 % for one webhelper process (was software rendering before).
+- zram (12-16): 3.7 GB zstd swap (`systemd-zram-generator`, `vm.swappiness=150`), modules see BUILDING.
+- GPU compute (12-16, `scratch/gpu/bw/vk_flops.c`, 1400 MHz): FP32 FMA 1.04 TFLOPS (97 % of 6 cores x 64 FMA x
+  1.4 GHz), FP16 2.08 TFLOPS. Steam Deck: 1.6 / 3.2 TFLOPS, 88 GB/s -> ~65 % of its GPU on paper.
+- Launcher: `/usr/local/bin/opd-steam` (menu entry "Steam (FEX)"), fetches `steam_latest.deb` on first run.
+- Balatro (12-16, Proton Experimental + SLR 4.0): runs; path Wine opengl32 -> FEX GL thunk -> native zink -> PanVK.
+  First launch (prefix creation) ~4 min. `GALLIUM_HUD` FPS at 2240x1600 window (Windowed, vsync off) on the 2800x2000 desktop: main menu ~135,
+  in a round avg 100 (p5 82, p50 102, 176 samples), collection overlay with heavy blur ~36. Game process ~210 % CPU,
+  Xorg ~40 %; SoC 81 C, battery ~-1.47 A; Steam + game 5.9 GB RAM + 1 GB zram.
+- Kernel panic (12-16) on an Xorg GPU fault while an x86 glmark2 ran on the GL thunk: kcpu FENCE_SIGNAL timeout ->
+  `kbasep_csf_sync_kcpu_dump_locked` sums `snprintf` returns past its 256-byte buffer -> UBSAN bounds BRK. Fixed by
+  `patches/0020` (`scnprintf`). The underlying glamor fault is not investigated.
+- Lower render resolution (12-16): `/usr/local/bin/opd-lowres WxH [cmd]` shrinks the X screen and lets Xorg scale it
+  to the panel (RandR `--scale-from`, panel stays 2800x2000@120); with a command it restores on exit. Steam launch
+  option: `opd-lowres 1400x1000 %command%` (set it in the Steam UI -- Steam rewrites localconfig.vdf on exit).
+  mediatek-drm quirk: `mtk_drm_crtc_mode_check()` copies the panel mode into the CRTC state even when disabling, so
+  Xorg's disable + same-mode re-enable fails with "active without enabled" (EINVAL) and the panel stays off; the
+  script always switches via another refresh rate (60 <-> 120). Kernel fix (skip the copy when !enable) still TODO.
+  Balatro borderless at 1400x1000: menu ~210 fps (was ~135), collection overlay ~150 (was ~36), in a round avg 112
+  (p5 84, was 100) -> in-game is CPU bound (game ~170-210 % CPU under FEX), not GPU. SoC ~80 C, ~-1.6 A, vsync off.
+
+## Game controller over Bluetooth (12-16) -- Flydigi APEX 5 works in Switch mode
+- Works: Switch mode ("Pro Controller", classic BT, 057e:2009) -> built-in `hid-nintendo`: "Nintendo Switch Pro
+  Controller" (event5, IMU event6), all buttons/sticks/D-pad verified, battery reported, reconnects with HOME.
+  Steam needs hidraw/uinput access: `/etc/udev/rules.d/60-steam-{input,vr}.rules` (copied from steam.deb, overlay).
+- Pairing quirk (all modes): the pad keeps the bond only if the HID channels come up on the pairing connection.
+  Procedure (`scratch/bt/pad_pair.sh <MAC>`): pad in Re-pairing, `bluetoothctl trust`, `pair`, `connect` back to back;
+  the pad then drops and reconnects ~5 s later opening HID itself. GUI pairing (blueman) alone leaves it "pairing".
+- Xbox mode ("Xbox Wireless Controller", 045e:02e0, classic BT): host-opened HID channels work, then the pad opens a
+  second set reusing a source CID still in use -> kernel refuses ("Source CID already allocated") -> drop. Not fixed.
+- BLE mode ("Flydigi APEX 5", HOGP): legacy SMP, encryption OK, but the pad never distributes its keys -> SMP
+  timeout. It also crashed bluetoothd 5.82 (SIGSEGV in discovery_op_complete, the pad hides its HID service until
+  encrypted) -> `patches/bluez/0001` = upstream a338533f913b, `tools/build_bluez.sh` -> bluez 5.82-1.1+opd1
+  (installed + apt-mark hold on the tablet: bluez, bluez-obexd, libbluetooth3).
+- After `systemctl restart bluetooth` the adapter came up unpowered once (`bluetoothctl power on`); blueman-applet
+  must be restarted after a bluetoothd restart or pairing fails with "No agent available". Not investigated.
+- The pad's 2.4G dongle is the other option once the USB port is free (rootfs no longer on NBD).
 
 ## VNC (12-16)
 - Mac Screen Sharing got no picture although x11vnc listened and served other clients (`scratch/vnc/rfb_snap.py`

@@ -148,13 +148,28 @@ Own modules (`patches/opd_*.c`) build out of tree, one directory each with `obj-
 make O=out2 ARCH=arm64 LLVM=1 LLVM_IAS=1 M=/b/extmod/<dir> modules
 ```
 
+Never run in-tree targets (`make O=out2 ... mm/foo.ko`) without
+`KCONFIG_EXT_PREFIX=../kernel_device_modules-6.1/`: syncconfig then rewrites `out2/.config` without the vendor
+options, `CONFIG_MTK_GPU_SUPPORT` disappears and kbase silently builds nothing. Recover with
+`cp out2/.config.old out2/.config`, `syncconfig` with the prefix, then rerun `tools/build_device_modules.sh`
+(it also restores `Module.symvers`).
+
+zram swap: `CONFIG_ZRAM=m` / `CONFIG_ZSMALLOC=m`, but the MTK tree comments zram out of `drivers/block/Makefile`, so
+`zsmalloc.c` and `drivers/block/zram/*.[ch]` are copied to `/b/extmod/zram` (`obj-m := zsmalloc.o zram.o`,
+`zram-y := zcomp.o zram_drv.o`) and built like the own modules (`PATH=/usr/lib/llvm-17/bin:$PATH`). Installed to
+`extra/opd2407/`; `systemd-zram-generator` (`/etc/systemd/zram-generator.conf`: ram/2, zstd) loads it at boot.
+
+bluez (Debian 5.82 + `patches/bluez/*`, fixes a bluetoothd crash with the Flydigi APEX 5 in BLE mode):
+`tools/build_bluez.sh` (docker `rootfsbuild`, `apt-get source` + `dpkg-buildpackage`) -> `scratch/bluez/*.deb`;
+install `bluez`, `bluez-obexd`, `libbluetooth3` with `dpkg -i` and `apt-mark hold` them.
+
 GPU (Mali kbase r44p1 out of tree, after the device modules; log in `kbuild:/b/logs/gpu_kbase.log`):
 
 ```sh
 tools/build_gpu_modules.sh
 ```
 
-Apply `patches/0018` first (`patch -p1` in `.../mali-r44p1/drivers/gpu/arm/midgard`). It builds `mali_mgm`,
+Apply `patches/0018` and `0020` first (`patch -p1` in `.../mali-r44p1/drivers/gpu/arm/midgard`). It builds `mali_mgm`,
 `mali_prot_alloc` and `mali_kbase_mt6897_r44` from
 `/b/vendor/mediatek/kernel_modules/gpu/gpu_mali/mali_avalon/mali-r44p1/drivers` with `BUILD_RULE=OOT`,
 `MTK_PLATFORM_VERSION=mt6897` and `KCFLAGS=-D__ANDROID_COMMON_KERNEL__`. The CSF firmware `mali_csffw.bin`

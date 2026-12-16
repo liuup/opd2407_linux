@@ -1,0 +1,64 @@
+{
+  "DB": {
+    "GL": {
+      "Library": "libGL-guest.so",
+      "Overlay": [
+        "@PREFIX_LIB@/libGL.so",
+        "@PREFIX_LIB@/libGL.so.1",
+        "@PREFIX_LIB@/libGL.so.1.2.0",
+        "@PREFIX_LIB@/libGL.so.1.7.0",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libGL.so",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libGL.so.1",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libGL.so.1.2.0",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libGL.so.1.7.0",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libGL.so",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libGL.so.1",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libGL.so.1.2.0",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libGL.so.1.7.0"
+      ]
+    },
+    "EGL": {
+      "Library": "libEGL-guest.so",
+      "Overlay": [
+        "@PREFIX_LIB@/libEGL.so",
+        "@PREFIX_LIB@/libEGL.so.1",
+        "@PREFIX_LIB@/libEGL.so.1.1.0",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libEGL.so",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libEGL.so.1",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libEGL.so.1.1.0",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libEGL.so",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libEGL.so.1",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libEGL.so.1.1.0"
+      ]
+    },
+    "Vulkan": {
+      "Library": "libvulkan-guest.so",
+      "Overlay": [
+        "@PREFIX_LIB@/libvulkan.so",
+        "@PREFIX_LIB@/libvulkan.so.1",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libvulkan.so",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libvulkan.so.1",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libvulkan.so",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libvulkan.so.1",
+        "@HOME@/.local/share/Steam/ubuntu12_32/steam-runtime/pinned_libs_64/libvulkan.so.1"
+      ]
+    },
+    "drm": {
+      "Library": "libdrm-guest.so",
+      "Overlay": [
+        "@PREFIX_LIB@/libdrm.so",
+        "@PREFIX_LIB@/libdrm.so.2",
+        "@PREFIX_LIB@/libdrm.so.2.4.0",
+        "@PREFIX_LIB@/libdrm.so.2.125.0",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libdrm.so",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libdrm.so.2",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libdrm.so.2.4.0",
+        "/var/pressure-vessel/gfx/main/lib/x86_64-linux-gnu/libdrm.so.2.125.0",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libdrm.so",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libdrm.so.2",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libdrm.so.2.4.0",
+        "/var/pressure-vessel/gfx/main/usr/lib/x86_64-linux-gnu/libdrm.so.2.125.0"
+      ]
+    }
+  }
+}

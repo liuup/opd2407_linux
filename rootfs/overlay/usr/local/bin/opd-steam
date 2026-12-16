@@ -1,0 +1,13 @@
+#!/bin/sh
+# Start Steam (x86) under FEX-Emu with the GL/Vulkan thunks. Launcher from the Steam .deb unpacked in ~/steam-pkg.
+: "${FEX_HOST_VK_DRIVER_FILES:=/opt/mesa-opd/share/vulkan/icd.d/panfrost_icd.aarch64.json}"
+: "${XDG_RUNTIME_DIR:=/run/user/$(id -u)}"
+: "${DISPLAY:=:0}"
+export FEX_HOST_VK_DRIVER_FILES XDG_RUNTIME_DIR DISPLAY
+L="$HOME/steam-pkg/root/usr/lib/steam/bin_steam.sh"
+if [ ! -x "$L" ]; then
+  mkdir -p "$HOME/steam-pkg" && cd "$HOME/steam-pkg" &&
+    curl -sSL -o steam.deb https://repo.steampowered.com/steam/archive/stable/steam_latest.deb &&
+    dpkg-deb -x steam.deb root || exit 1
+fi
+exec /opt/fex/bin/FEXBash -c "$L -no-cef-sandbox $*"

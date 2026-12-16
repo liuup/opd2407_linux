@@ -1,0 +1,6 @@
+# FEX-Emu: Vulkan host thunk uses the native PanVK ICD even inside Steam's pressure-vessel container
+# (which points VK_ICD_FILENAMES at x86 ICDs). Read by the patched libvulkan-host.so (patches/fex/0001).
+if [ -r /opt/mesa-opd/share/vulkan/icd.d/panfrost_icd.aarch64.json ]; then
+  FEX_HOST_VK_DRIVER_FILES=/opt/mesa-opd/share/vulkan/icd.d/panfrost_icd.aarch64.json
+  export FEX_HOST_VK_DRIVER_FILES
+fi

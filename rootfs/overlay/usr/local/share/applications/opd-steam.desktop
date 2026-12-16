@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Steam (FEX)
+Comment=Steam on FEX-Emu with GPU thunks
+Exec=/usr/local/bin/opd-steam %U
+Icon=steam
+Terminal=false
+Type=Application
+Categories=Game;
+MimeType=x-scheme-handler/steam;x-scheme-handler/steamlink;
